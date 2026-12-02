@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOC16 Lecture 7 — Quantitative Genetics Interactive Studio</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Light & Dark Academic-Lab Palette)
+       ========================================================================== */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-elevated: #172033;
+      --border: #263248;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(129, 140, 248, 0.35);
+
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(52, 211, 153, 0.35);
+
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.35);
+
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --rose-border: rgba(251, 113, 133, 0.35);
+
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER & TOP NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #059669);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mastery-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mastery-bar-wrap {
+      width: 84px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mastery-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+    .btn-emerald:hover { filter: brightness(0.95); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .nav-tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & CARDS
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-indigo { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    /* Learn Layout: Sidebar + Content */
+    .learn-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .learn-grid { grid-template-columns: 1fr; }
+    }
+    .module-sidebar {
+      position: sticky;
+      top: 118px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 900px) {
+      .module-sidebar { position: static; }
+    }
+    .module-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .module-nav-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .module-nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .mod-check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .mod-check-dot.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    /* Typography inside Learn */
+    .callout {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .callout-amber {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .callout-emerald {
+      border-left-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .callout-rose {
+      border-left-color: var(--rose);
+      background: var(--rose-soft);
+    }
+    .eq-box {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 10px 0;
+      display: inline-block;
+      color: var(--accent);
+    }
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    table.data-table th, table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .highlight-cell {
+      background: var(--amber-soft);
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .highlight-cell-em {
+      background: var(--emerald-soft);
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .highlight-cell-ro {
+      background: var(--rose-soft);
+      font-weight: 700;
+      color: var(--rose);
+    }
+
+    /* Mini-check inside modules */
+    .mini-check {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .mini-check-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .mc-options { display: grid; gap: 8px; margin-top: 10px; }
+    .mc-opt {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .mc-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .mc-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--text-primary); font-weight: 600; }
+    .mc-opt.wrong { border-color: var(--rose); background: var(--rose-soft); color: var(--text-primary); }
+    .mc-feedback { margin-top: 10px; font-size: 13.5px; padding: 10px 12px; border-radius: var(--radius-sm); display: none; }
+
+    /* ==========================================================================
+       INTERACTIVE LABS
+       ========================================================================== */
+    .lab-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .lab-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lab-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .lab-section { display: none; }
+    .lab-section.active { display: block; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 160px;
+      flex: 1;
+    }
+    .control-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    input[type="number"], input[type="text"], select {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .svg-stage {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      padding: 10px;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .stat-val { font-size: 19px; font-weight: 800; color: var(--accent); font-family: var(--font-mono); margin-top: 2px; }
+
+    /* ==========================================================================
+       QUIZ & CALCULATION DRILL
+       ========================================================================== */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .quiz-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+    .explanation-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 14px;
+      display: none;
+    }
+
+    /* ==========================================================================
+       FLASHCARDS & EQUATIONS
+       ========================================================================== */
+    .fc-container {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      perspective: 1100px;
+    }
+    .fc-card {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+    .fc-label {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .fc-hint {
+      position: absolute;
+      bottom: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .eq-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .eq-card-formula {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .eq-card-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .eq-card-desc { font-size: 13px; color: var(--text-secondary); margin: 0; }
+
+    /* Toast message box (replaces alert) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP HEADER & NAVIGATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">C16</div>
+        <div>
+          <h1 class="brand-title">BIOC16 Lecture 7: Quantitative Genetics</h1>
+          <p class="brand-sub">Complete Interactive Study Guide, Simulators, Exam Drill &amp; Flashcards</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="mastery-pill" title="Overall mastery across 8 modules &amp; 36-question exam bank">
+          <span>Mastery: <strong id="masteryPct">0%</strong></span>
+          <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="masteryBar"></div></div>
+        </div>
+        <button class="btn btn-sm" id="themeToggle" type="button">Dark Mode</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="learn">1. Learn (8 Modules)</button>
+      <button class="nav-tab" data-tab="labs">2. Interactive Labs (4)</button>
+      <button class="nav-tab" data-tab="quiz">3. Quiz &amp; Calculation Drill</button>
+      <button class="nav-tab" data-tab="flashcards">4. Flashcards &amp; Equations</button>
+    </nav>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- ======================================================================
+         TAB 1: LEARN (8 MODULES)
+         ====================================================================== -->
+    <section id="tab-learn" class="tab-panel active">
+      <div class="learn-grid">
+        <aside class="module-sidebar">
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--text-muted);padding:4px 8px 8px;">Lecture 7 Modules</div>
+          <div id="moduleNavList"></div>
+        </aside>
+        <div id="moduleContentArea"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: INTERACTIVE LABS (4 HANDS-ON SIMULATORS)
+         ====================================================================== -->
+    <section id="tab-labs" class="tab-panel">
+      <div class="lab-subnav">
+        <button class="lab-pill active" data-lab="lab1">Lab 1: Discrete &rarr; Continuous &amp; P = G + E</button>
+        <button class="lab-pill" data-lab="lab2">Lab 2: California Elevation Transect</button>
+        <button class="lab-pill" data-lab="lab3">Lab 3: Gene Action (Shrimp, Butterfly, Deer Mice)</button>
+        <button class="lab-pill" data-lab="lab4">Lab 4: Heritability, Regression &amp; Breeder's Eq</button>
+      </div>
+
+      <!-- LAB 1 -->
+      <div id="lab1" class="lab-section active">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Lab 1: Discrete-to-Continuous Distributions &amp; P = G + E Overlap</h2>
+            <span class="badge badge-indigo">Modules 2 &amp; 3</span>
+          </div>
+          <div class="controls-row">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn btn-sm btn-primary" data-loci="1" onclick="setLab1Loci(1)">1 Locus (Snapdragons)</button>
+              <button class="btn btn-sm" data-loci="2" onclick="setLab1Loci(2)">2 Loci (Petal Length 5–11mm)</button>
+              <button class="btn btn-sm" data-loci="3" onclick="setLab1Loci(3)">3 Loci (Wheat 1:6:15:20:15:6:1)</button>
+              <button class="btn btn-sm" data-loci="6" onclick="setLab1Loci(6)">6 Loci (Polygenic)</button>
+            </div>
+            <div class="control-group">
+              <label>Environmental Variance (V<sub>E</sub>): <span id="veSliderVal">0.35</span></label>
+              <input type="range" id="veSlider" min="0" max="1.2" step="0.05" value="0.35" oninput="renderLab1()" />
+            </div>
+          </div>
+          <div class="svg-stage">
+            <svg id="lab1Svg" viewBox="0 0 760 300"></svg>
+          </div>
+          <div id="lab1Caption" class="callout callout-emerald" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Population Statistics Comparison: Populations A, B, and C</h3>
+            <button class="btn btn-sm" onclick="togglePopABCHighlight()">Toggle Comparison Highlights</button>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-secondary);margin-top:0;">
+            Because underlying alleles are unknown in quantitative genetics, we need <strong>both</strong> mean (x&#772;) and variance (V) to describe a population.
+          </p>
+          <div class="svg-stage">
+            <svg id="popABCSvg" viewBox="0 0 760 220"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 2 -->
+      <div id="lab2" class="lab-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Lab 2: California Elevation Transect (Stanford, Mather, Timberline)</h2>
+            <span class="badge badge-emerald">Module 4</span>
+          </div>
+          <div class="controls-row">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-sm btn-primary" id="btnModeMather" onclick="setLab2Mode('mather')">Mode A: 6 Mather Genotypes (V<sub>P</sub> = V<sub>G</sub> + V<sub>E</sub>)</button>
+              <button class="btn btn-sm" id="btnModeRecip" onclick="setLab2Mode('reciprocal')">Mode B: Reciprocal Cuttings (Local Adaptation / G &times; E)</button>
+            </div>
+            <div id="lab2OriginPicker" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Cutting Origin:</span>
+              <button class="btn btn-sm btn-primary" data-origin="stanford" onclick="setLab2Origin('stanford')">Stanford (30m)</button>
+              <button class="btn btn-sm" data-origin="mather" onclick="setLab2Origin('mather')">Mather (1400m)</button>
+              <button class="btn btn-sm" data-origin="timberline" onclick="setLab2Origin('timberline')">Timberline (3000m)</button>
+            </div>
+          </div>
+          <div class="svg-stage">
+            <svg id="lab2Svg" viewBox="0 0 760 320"></svg>
+          </div>
+          <div id="lab2Caption" class="callout" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- LAB 3 -->
+      <div id="lab3" class="lab-section">
+        <div class="two-col">
+          <!-- Shrimp Threshold -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">1. Shrimp Predation Threshold</h3>
+              <span class="badge badge-amber">Dominance is Trait-Specific</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:0;">
+              Body size is <strong>additive</strong> (aa = 4mm, Aa = 7mm, AA = 10mm). Slide the fish gape/size threshold to see how the exact same locus becomes <strong>dominant</strong> for predation resistance when heterozygotes exceed the threshold!
+            </p>
+            <div class="controls-row">
+              <div class="control-group">
+                <label>Predation Escape Threshold: <span id="shrimpThreshVal">6.0 mm</span></label>
+                <input type="range" id="shrimpSlider" min="3" max="11" step="0.5" value="6" oninput="renderShrimp()" />
+              </div>
+            </div>
+            <div class="svg-stage"><svg id="shrimpSvg" viewBox="0 0 360 190"></svg></div>
+            <div id="shrimpCaption" class="callout callout-amber" style="margin-top:10px;font-size:13px;"></div>
+          </div>
+
+          <!-- Smith 1980 Butterfly -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">2. Smith (1980) Butterfly Forewing Epistasis</h3>
+              <span class="badge badge-rose">Epistasis</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:0;">
+              Locus B is completely dominant to b. Click a B-locus background to see how the C locus flips from <strong>underdominance</strong> to <strong>overdominance</strong>.
+            </p>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <button class="btn btn-sm btn-primary" id="btnBflyB" onclick="setButterflyBg('B_')">B_ (BB or Bb)</button>
+              <button class="btn btn-sm" id="btnBflyb" onclick="setButterflyBg('bb')">bb (Recessive)</button>
+            </div>
+            <div class="svg-stage"><svg id="butterflySvg" viewBox="0 0 360 190"></svg></div>
+            <div id="butterflyCaption" class="callout callout-rose" style="margin-top:10px;font-size:13px;"></div>
+          </div>
+        </div>
+
+        <!-- Deer Mice Cross Explorer -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">3. Deer Mice Cross Explorer (1 Additive Locus A + 1 Dominant Locus B)</h3>
+            <button class="btn btn-sm" onclick="resetDeerMiceDefault()">Reset to Lecture Cross (A1A2B1B2 &times; A2A2B1B2)</button>
+          </div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label>Parent 1 Genotype</label>
+              <select id="dmP1" onchange="renderDeerMice()"></select>
+            </div>
+            <div class="control-group">
+              <label>Parent 2 Genotype</label>
+              <select id="dmP2" onchange="renderDeerMice()"></select>
+            </div>
+          </div>
+          <div class="stat-grid" id="dmStats"></div>
+          <div id="dmOffspringList" class="data-table-wrap"></div>
+          <div id="dmExplain" class="callout" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- LAB 4 -->
+      <div id="lab4" class="lab-section">
+        <div class="two-col">
+          <!-- Parent-Offspring Regression -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">1. Parent-Offspring Regression (Slope = h&sup2;)</h3>
+              <span class="badge badge-indigo">Property 1 of h&sup2;</span>
+            </div>
+            <div class="controls-row">
+              <div class="control-group">
+                <label>Narrow-Sense Heritability (h&sup2; = slope): <span id="regH2Val">0.50</span></label>
+                <input type="range" id="regH2Slider" min="0" max="1" step="0.05" value="0.5" oninput="renderRegression()" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" onclick="setRegH2(0)">h&sup2;=0</button>
+                <button class="btn btn-sm" onclick="setRegH2(0.5)">h&sup2;=0.5</button>
+                <button class="btn btn-sm" onclick="setRegH2(1)">h&sup2;=1</button>
+              </div>
+            </div>
+            <div class="svg-stage"><svg id="regSvg" viewBox="0 0 380 240"></svg></div>
+            <div id="regCaption" class="callout" style="margin-top:10px;font-size:13px;"></div>
+          </div>
+
+          <!-- Breeder's Equation Simulator -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">2. Breeder's Equation (R = h&sup2;S)</h3>
+              <span class="badge badge-emerald">Property 2 of h&sup2;</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button class="btn btn-sm btn-primary" onclick="loadTobaccoA()">Preset: Tobacco Ex A (83/90/0.64)</button>
+              <button class="btn btn-sm" onclick="loadTobaccoB()">Preset: Tobacco Ex B (70/81 &rarr; 77)</button>
+            </div>
+            <div class="controls-row">
+              <div class="control-group" style="min-width:100px;">
+                <label>Unselected x&#772;</label>
+                <input type="number" id="brUnsel" value="83" step="1" oninput="renderBreeders()" />
+              </div>
+              <div class="control-group" style="min-width:100px;">
+                <label>Selected Parents x&#772;</label>
+                <input type="number" id="brSel" value="90" step="1" oninput="renderBreeders()" />
+              </div>
+              <div class="control-group" style="min-width:100px;">
+                <label>h&sup2; (0 to 1)</label>
+                <input type="number" id="brH2" value="0.64" min="0" max="1" step="0.01" oninput="renderBreeders()" />
+              </div>
+            </div>
+            <div class="svg-stage"><svg id="breedSvg" viewBox="0 0 380 185"></svg></div>
+            <div class="stat-grid" id="breedStats"></div>
+          </div>
+        </div>
+
+        <!-- Sample Variance Calculator -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">3. Step-by-Step Sample Variance (V<sub>x</sub>) Calculator</h3>
+            <span class="badge badge-amber">BIOC16 Exam Equation</span>
+          </div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label>Enter trait measurements (comma-separated numbers):</label>
+              <input type="text" id="varInput" value="5, 6.5, 8, 8, 9.5, 11" oninput="renderVarCalc()" />
+            </div>
+            <button class="btn btn-sm" onclick="document.getElementById('varInput').value='10.1, 10.4, 10.5, 10.6, 10.9, 11.0, 11.1, 11.2, 11.4, 11.6, 11.7, 12.0';renderVarCalc();">Load AABB 12-Env Data</button>
+          </div>
+          <div id="varOutput"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: QUIZ & CALCULATION DRILL
+         ====================================================================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exam-Grade Quiz &amp; Algorithmic Calculation Drill</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn btn-sm btn-primary" id="qModeAll" onclick="setQuizMode('all')">All Topics (38 Qs)</button>
+            <button class="btn btn-sm" id="qModeMod" onclick="setQuizMode('module')">Filter by Module</button>
+            <button class="btn btn-sm" id="qModeCalc" onclick="setQuizMode('calc')">Infinite Calculation Drill</button>
+            <button class="btn btn-sm" id="qModeMissed" onclick="setQuizMode('missed')">Review Missed (<span id="missedCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="modFilterBar" style="display:none;margin-bottom:14px;flex-wrap:wrap;gap:6px;"></div>
+
+        <!-- Conceptual Quiz View -->
+        <div id="conceptualQuizView">
+          <div class="quiz-meta">
+            <span id="qCounter" class="badge badge-indigo">Question 1 / 38</span>
+            <span id="qModTag" class="badge badge-amber">Module 1</span>
+            <span style="font-size:13px;font-weight:700;">Score: <span id="qScore">0</span> | Streak: <span id="qStreak">0</span></span>
+            <button class="btn btn-sm" onclick="shuffleCurrentQuiz()">Shuffle &amp; Restart</button>
+          </div>
+          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qProgFill"></div></div>
+          <div id="qBody"></div>
+          <div id="qExplanation" class="explanation-box"></div>
+          <div style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;">
+            <button class="btn" id="qPrevBtn" onclick="stepQuiz(-1)">&larr; Previous</button>
+            <button class="btn btn-primary" id="qNextBtn" onclick="stepQuiz(1)">Next Question &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Infinite Calculation Drill View -->
+        <div id="calcDrillView" style="display:none;">
+          <div class="controls-row">
+            <div class="control-group">
+              <label>Problem Type</label>
+              <select id="calcTypeSelect" onchange="generateCalcProblem()">
+                <option value="random">Random Mix (All 7 Types)</option>
+                <option value="variance">Sample Variance (V_x)</option>
+                <option value="broad">Broad-Sense Heritability (H²)</option>
+                <option value="narrow">Narrow-Sense Heritability (h²)</option>
+                <option value="partition">Variance Partitioning (V_P = V_A + V_D + V_I + V_E)</option>
+                <option value="breeders">Breeder's Equation (R = h²S &amp; New Mean)</option>
+                <option value="realized">Realized Heritability (h² = R / S)</option>
+                <option value="deermice">Deer Mice Cross Offspring Mean</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="generateCalcProblem()">New Problem</button>
+          </div>
+          <div id="calcProblemBox" class="card" style="background:var(--bg-subtle);margin-bottom:12px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input type="number" step="any" id="calcAnswerInput" placeholder="Enter numeric answer..." style="max-width:220px;" />
+            <button class="btn btn-emerald" onclick="checkCalcAnswer()">Check Answer</button>
+            <button class="btn" onclick="revealCalcSolution()">Show Worked Solution</button>
+          </div>
+          <div id="calcFeedback" class="explanation-box" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: FLASHCARDS & EQUATIONS
+         ====================================================================== -->
+    <section id="tab-flashcards" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Active-Recall Flashcards (26 BIOC16 Study Guide Cards)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-emerald">Known: <span id="fcKnownCount">0</span> / 26</span>
+            <button class="btn btn-sm" onclick="shuffleFlashcards()">Shuffle</button>
+          </div>
+        </div>
+
+        <div class="fc-container">
+          <div class="fc-card" id="fcCard" onclick="flipFlashcard()">
+            <div class="fc-face fc-front">
+              <span class="fc-label" id="fcTagFront">Card 1 / 26</span>
+              <div id="fcFrontText" style="font-size:19px;font-weight:700;max-width:560px;"></div>
+              <span class="fc-hint">Click card to flip</span>
+            </div>
+            <div class="fc-face fc-back">
+              <span class="fc-label" style="color:var(--accent);">Answer</span>
+              <div id="fcBackText" style="font-size:15px;line-height:1.55;max-width:580px;"></div>
+              <span class="fc-hint">Click card to flip back</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+          <button class="btn" onclick="stepFlashcard(-1)">&larr; Prev</button>
+          <button class="btn btn-sm" style="border-color:var(--amber);color:var(--amber);" onclick="markFlashcard(false)">Still Learning</button>
+          <button class="btn btn-emerald btn-sm" onclick="markFlashcard(true)">Know It &#10003;</button>
+          <button class="btn" onclick="stepFlashcard(1)">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">BIOC16 2026 Exam Equation Sheet — Lecture 7 Reference</h2>
+          <span class="badge badge-rose">Exam Trap Alerts Included</span>
+        </div>
+        <div class="eq-grid" id="equationGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       STATE & SAFE LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'bioc16_lec7_studio_v1';
+    let appState = {
+      theme: 'light',
+      completedModules: [],
+      missedQuestionIds: [],
+      masteredQuestionIds: [],
+      knownFlashcards: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) { /* Ignore storage restrictions */ }
+      document.documentElement.setAttribute('data-theme', appState.theme || 'light');
+      updateThemeBtn();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* Ignore storage restrictions */ }
+      updateMastery();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function updateThemeBtn() {
+      const btn = document.getElementById('themeToggle');
+      btn.textContent = appState.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      updateThemeBtn();
+      saveState();
+    });
+
+    /* ==========================================================================
+       TAB NAVIGATION
+       ========================================================================== */
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.lab-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lab-pill').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.lab-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.lab).classList.add('active');
+      });
+    });
+
+    /* ==========================================================================
+       MODULE DATA (8 COMPLETE MODULES — ZERO OMITTED DETAILS)
+       ========================================================================== */
+    const MODULES = [
+      {
+        id: 1,
+        short: '1. Classical vs. Modern',
+        title: 'Module 1: Classical vs. Modern Quantitative Genetics',
+        html: `
+          <p><strong>Population Genetics Recap:</strong> Up to now, population genetics focused on <strong>single loci with only 2 alleles</strong> producing discrete categories (visual polymorphisms such as Mendel's round vs. wrinkled peas, or horns vs. no horns). Because categories are discrete, you can simply <em>count</em> individuals to determine allele and genotype frequencies.</p>
+          <p><strong>Quantitative (Complex / Metric) Traits:</strong> Most phenotypic traits under natural or artificial selection do <em>not</em> fall into distinct categories. Instead, they are <strong>continuously distributed</strong>, usually <strong>polygenic</strong> (influenced by multiple genes), and must be <strong>measured (quantified)</strong> rather than scored. Examples: <em>growth rate, body size, sexual display brightness, plumage hue, egg count / fitness</em>.</p>
+          <div class="two-col">
+            <div class="callout">
+              <strong>Classical Quantitative Genetics</strong><br/>
+              &bull; Measures phenotypes of individuals with <strong>known genetic relationships</strong> (parents, offspring, siblings, multiple generations).<br/>
+              &bull; Statistically separates genetic and environmental sources of phenotypic variance.<br/>
+              &bull; Relies on the fact that related individuals share a <strong>known proportion of their genes</strong>.
+            </div>
+            <div class="callout callout-emerald">
+              <strong>Modern Quantitative Genetics (Next Lectures)</strong><br/>
+              &bull; Statistically relates variation in <strong>genetic markers scattered across the genome</strong> to phenotypic variation.<br/>
+              &bull; Uses a <strong>genetic map</strong> generated from those markers (e.g., <strong>QTL mapping</strong>, <strong>GWAS</strong>).<br/>
+              &bull; Locates chromosomal regions, identifies candidate genes, and directly studies epistatic interactions.
+            </div>
+          </div>
+          <div class="callout callout-rose">
+            <strong>Major Limitation of Classical Quantitative Genetics (Exam Favorite!):</strong><br/>
+            Classical quantitative genetics stops at statistical estimates (like heritability, <em>h</em>&sup2;). It <strong>cannot</strong> tell you <em>which</em> specific genes are involved, <em>how many</em> genes exist, or <em>where</em> they sit on chromosomes.
+          </div>
+          <p><strong>Genetic Architecture Insight:</strong> Quantitative traits are usually <em>not</em> made of countless genes with identical tiny effects; instead, there is often a tapering effect with a <strong>few major-effect genes</strong> plus <strong>minor modifier loci</strong> that tweak the phenotype.</p>
+        `,
+        check: {
+          q: 'What is the primary limitation of classical quantitative genetics compared to modern quantitative genetics (QTL/GWAS)?',
+          opts: [
+            'It cannot estimate phenotypic variance in natural populations.',
+            'It stops at statistical variance/heritability estimates and cannot identify which genes are involved, how many exist, or their chromosomal locations.',
+            'It only works on discrete Mendelian traits like round vs. wrinkled peas.',
+            'It assumes environmental variance is always zero.'
+          ],
+          ans: 1,
+          exp: 'Classical quantitative genetics relies on statistical resemblance among relatives (parents, offspring, siblings) to partition variance and estimate heritability, but cannot map or identify the underlying genes.'
+        }
+      },
+      {
+        id: 2,
+        short: '2. Discrete → Continuous',
+        title: 'Module 2: Discrete to Continuous Distributions & Population Statistics',
+        html: `
+          <p><strong>Simple Trait — Snapdragons (1 Additive Locus / Intermediate Dominance):</strong></p>
+          <ul>
+            <li><strong>Parental:</strong> <code>RR</code> (red) &times; <code>rr</code> (white) &rarr; <strong>F1:</strong> <code>Rr</code> (pink).</li>
+            <li><strong>F2:</strong> 1/4 <code>RR</code> (red), 1/2 <code>Rr</code> (pink), 1/4 <code>rr</code> (white) &mdash; a <strong>1:2:1</strong> ratio.</li>
+            <li>Produces a <strong>discrete distribution</strong> with only 3 bars (0, 1, or 2 <code>R</code> alleles).</li>
+          </ul>
+          <p><strong>Complex Trait — Wheat Kernel Color (3 Additive Genes):</strong></p>
+          <ul>
+            <li><strong>Parental:</strong> <code>AABBCC</code> (red) &times; <code>aabbcc</code> (white) &rarr; <strong>F1:</strong> <code>AaBbCc</code> (pinkish).</li>
+            <li><strong>F2:</strong> 7 color classes (0 to 6 uppercase color alleles) in the exact ratio <strong>1 : 6 : 15 : 20 : 15 : 6 : 1</strong> (64 total).</li>
+            <li>Adding just two more additive loci shifts a discrete bar chart toward a smooth, normal (bell-shaped) curve.</li>
+          </ul>
+          <div class="callout">
+            <strong>Population Statistics — Why Both Mean (x&#772;) and Variance (V) Are Needed:</strong><br/>
+            Because underlying alleles are usually unknown in quantitative genetics, populations are summarized by their <strong>mean (x&#772;)</strong> and <strong>variance (V)</strong>.<br/>
+            &bull; <strong>Populations A vs. B:</strong> Same mean (x&#772;), <em>unequal</em> variances (A is wider than B).<br/>
+            &bull; <strong>Populations A vs. C:</strong> Equal variances, <em>different</em> means (x&#772;).<br/>
+            &bull; <strong>Key Rule:</strong> Means, variances, and allele frequencies are properties of <strong>POPULATIONS</strong>, never of a single individual.
+          </div>
+        `,
+        check: {
+          q: 'In the 3-gene additive wheat kernel color cross (AABBCC × aabbcc), what is the F2 phenotypic ratio across the 7 color classes?',
+          opts: ['1 : 2 : 1', '9 : 3 : 3 : 1', '1 : 6 : 15 : 20 : 15 : 6 : 1', '1 : 4 : 6 : 4 : 1'],
+          ans: 2,
+          exp: 'With 3 additive loci (6 alleles total), there are 7 classes (0 to 6 pigment alleles) out of 64 combinations: 1 : 6 : 15 : 20 : 15 : 6 : 1.'
+        }
+      },
+      {
+        id: 3,
+        short: '3. P = G + E (Petals)',
+        title: 'Module 3: Individual Phenotype Pᵢ = Gᵢ + Eᵢ (Petal Length Example)',
+        html: `
+          <div class="eq-box">P<sub>i</sub> = G<sub>i</sub> + E<sub>i</sub></div>
+          <p>Before relating population statistics, we look at individuals. Increasing the number of loci (1 locus &rarr; 2 loci &rarr; 6 loci) makes a trait more continuous <em>even in the absence of environmental variation</em>.</p>
+          <p><strong>Exact 2-Loci Petal Length Model</strong> (baseline <code>aabb = 5.0 mm</code>; each uppercase "long" allele adds <code>+1.5 mm</code>):</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Genotype</th><th># Long Alleles</th><th>Frequency</th><th>Petal Length (mm)</th></tr></thead>
+              <tbody>
+                <tr><td><code>AABB</code></td><td>4</td><td>1/16</td><td>11.0</td></tr>
+                <tr><td><code>AABb</code></td><td>3</td><td>1/8</td><td>9.5</td></tr>
+                <tr><td><code>AaBB</code></td><td>3</td><td>1/8</td><td>9.5</td></tr>
+                <tr><td><code>AAbb</code></td><td>2</td><td>1/16</td><td>8.0</td></tr>
+                <tr><td><code>AaBb</code></td><td>2</td><td>1/4</td><td>8.0</td></tr>
+                <tr><td><code>aaBB</code></td><td>2</td><td>1/16</td><td>8.0</td></tr>
+                <tr><td><code>Aabb</code></td><td>1</td><td>1/8</td><td>6.5</td></tr>
+                <tr><td><code>aaBb</code></td><td>1</td><td>1/8</td><td>6.5</td></tr>
+                <tr><td><code>aabb</code></td><td>0</td><td>1/16</td><td>5.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Environmental Deviation (E):</strong> Factors such as <em>temperature, rain, sunlight, prey availability, diet, and soil nutrients</em> cause individuals with the exact same genotype to deviate continuously from their genetic value <em>G</em>.</p>
+          <p><strong>Exact <code>AABB</code> Across 12 Environments</strong> (genetic baseline <code>G = 11.0 mm</code>; average remains 11.0 mm, <em>E</em> varies continuously):</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Env</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+              <tbody>
+                <tr><td><strong>E (mm)</strong></td><td>-0.9</td><td>-0.6</td><td>-0.5</td><td>-0.4</td><td>-0.1</td><td>0.0</td><td>+0.1</td><td>+0.2</td><td>+0.4</td><td>+0.6</td><td>+0.7</td><td>+1.0</td></tr>
+                <tr><td><strong>P (mm)</strong></td><td>10.1</td><td>10.4</td><td>10.5</td><td>10.6</td><td>10.9</td><td>11.0</td><td>11.1</td><td>11.2</td><td>11.4</td><td>11.6</td><td>11.7</td><td>12.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-emerald">
+            <strong>Combining G + E &rarr; OVERLAP:</strong> Applying environmental bell curves to each discrete genotype bar (5, 6.5, 8, 9.5, 11 mm) causes neighboring genotypes to <strong>overlap</strong>. For example, some <code>AaBb</code> plants (G = 8.0) in a favorable environment have longer petals than <code>AABb</code> plants (G = 9.5) in a poor environment. This smooths discrete genetic steps into a continuous phenotypic distribution.
+          </div>
+        `,
+        check: {
+          q: 'In the 2-loci petal length example, how can an AaBb individual (G = 8.0 mm) end up with longer petals than an AABb individual (G = 9.5 mm)?',
+          opts: [
+            'Dominance reverses the effect of the A allele.',
+            'Environmental deviations (E) cause neighboring genotype distributions to overlap.',
+            'Mutation converts a into A during development.',
+            'AaBb has more long alleles than AABb.'
+          ],
+          ans: 1,
+          exp: 'Because P_i = G_i + E_i, positive environmental deviation for AaBb and negative environmental deviation for AABb cause their phenotypic distributions to overlap.'
+        }
+      },
+      {
+        id: 4,
+        short: '4. Genetic vs. Env',
+        title: 'Module 4: Separating Genetic vs. Environmental Effects',
+        html: `
+          <p><strong>Core Experimental Question:</strong> Two populations have different phenotypic means. Is this difference due to <em>heredity (genes)</em> or <em>environment</em>?</p>
+          <ul>
+            <li><strong>Method 1 — Common Garden Experiment:</strong> Raise individuals from populations with different means (Env 1, Env 2) in the <strong>same common environment</strong>. If their phenotypes converge to the same mean, the original difference was environmental.</li>
+            <li><strong>Method 2 — Same Genotype in Different Environments:</strong> Raise genetically identical individuals under different environmental conditions (e.g., <em>high nutrient</em> vs. <em>low nutrient</em> soil) to isolate environmental effects.</li>
+          </ul>
+          <div class="callout">
+            <strong>California Elevation Plant Experiments (Stanford 30m, Mather 1400m, Timberline 3000m):</strong><br/>
+            1. <strong>6 Mather Genotypes Across All 3 Elevations:</strong> Growing 6 different genotypes from Mather at all 3 sites illustrates <code>V<sub>P</sub> = V<sub>G</sub> + V<sub>E</sub></code> (differences among genotypes within a site = <em>V<sub>G</sub></em>; differences across elevations = <em>V<sub>E</sub></em>).<br/>
+            2. <strong>Reciprocal Cuttings Across All 3 Elevations (Local Adaptation &amp; G &times; E Preview):</strong>
+            <ul style="margin:6px 0 0;">
+              <li><strong>Stanford (30 m) cuttings:</strong> Thrive at Stanford, smaller at Mather, <strong>DIED</strong> at Timberline (3000 m).</li>
+              <li><strong>Mather (1400 m) cuttings:</strong> Thrive at native Mather, smaller at both Timberline and Stanford.</li>
+              <li><strong>Timberline (3000 m) cuttings:</strong> Thrive at Timberline, do well at Mather, perform poorly/small at Stanford (30 m).</li>
+            </ul>
+          </div>
+        `,
+        check: {
+          q: 'In the California elevation reciprocal cuttings experiment, what happened to cuttings taken from Stanford (30 m) when planted at Timberline (3000 m)?',
+          opts: ['They grew the tallest of all genotypes.', 'They grew identically to Timberline cuttings.', 'They died.', 'They flowered earlier than at Stanford.'],
+          ans: 2,
+          exp: 'Stanford (30 m) cuttings thrived at Stanford, were smaller at Mather (1400 m), and DIED at Timberline (3000 m), demonstrating local adaptation and G × E.'
+        }
+      },
+      {
+        id: 5,
+        short: '5. Modes of Gene Action',
+        title: 'Module 5: Modes of Gene Action (Additive, Dominance, Epistasis)',
+        html: `
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Scope</th><th>No Interaction</th><th>Interaction</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Within a locus</strong></td><td>Additive</td><td><strong>Dominance</strong></td></tr>
+                <tr><td><strong>Between loci</strong></td><td>Additive</td><td><strong>Epistasis</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Dominance (Within-Locus Interaction):</strong> Alleles at one locus interact, so the diploid genotype must be considered as a whole. Dominance is <strong>specific for a given locus AND a given trait</strong>, and can vary across levels of the phenotypic hierarchy.</p>
+          <div class="callout callout-amber">
+            <strong>Shrimp Predation Example:</strong> Fish predation depends on shrimp size. A locus is <strong>additive for body size</strong>, but if heterozygotes exceed the critical size threshold, they share the same low predation risk as large homozygotes. Thus, the exact same locus is <strong>additive for body size</strong>, yet <strong>dominant for predation resistance</strong>.
+          </div>
+          <p><strong>Epistasis (Between-Locus Interaction):</strong> The phenotypic effect of a genotype at one locus depends on which alleles are present at another locus.</p>
+          <p><strong>Butterfly Forewing Length Example (Smith 1980)</strong> — mean forewing length (mm); <code>B</code> is completely dominant to <code>b</code>:</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>C Locus</th><th><code>BB</code> or <code>Bb</code> (<code>B_</code>)</th><th><code>bb</code></th></tr></thead>
+              <tbody>
+                <tr><td><code>CC</code></td><td>41.91 mm</td><td>40.96 mm</td></tr>
+                <tr><td><code>Cc</code></td><td class="highlight-cell-ro">40.81 mm (Smallest &rarr; Underdominance)</td><td class="highlight-cell-em">42.13 mm (Largest &rarr; Overdominance)</td></tr>
+                <tr><td><code>cc</code></td><td>40.94 mm</td><td>41.62 mm</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        check: {
+          q: 'In Smith (1980) butterfly forewing length, what mode of gene action does the C locus exhibit in bb individuals vs. B_ individuals?',
+          opts: [
+            'Additive in bb; dominant in B_.',
+            'Overdominance in bb (Cc largest at 42.13 mm); underdominance in B_ (Cc smallest at 40.81 mm).',
+            'Underdominance in bb; overdominance in B_.',
+            'Complete dominance in both backgrounds.'
+          ],
+          ans: 1,
+          exp: 'This is classic epistasis: in B_ butterflies, Cc is the smallest (40.81 mm, underdominance), whereas in bb butterflies, Cc is the largest (42.13 mm, overdominance).'
+        }
+      },
+      {
+        id: 6,
+        short: '6. Variance & Deer Mice',
+        title: 'Module 6: Partitioning Variance & Deer Mice Worked Example',
+        html: `
+          <p><strong>Deer Mice Example:</strong> Two genes (Locus <code>A</code> is <strong>additive</strong>: +1 cm per <code>A<sub>2</sub></code> allele; Locus <code>B</code> is <strong>dominant</strong>: +1 cm if at least one <code>B<sub>2</sub></code> allele is present). Interaction between genes is additive (no epistasis). Baseline <code>A<sub>1</sub>A<sub>1</sub>B<sub>1</sub>B<sub>1</sub> = 5 cm</code>.</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Locus B \ Locus A</th><th><code>A<sub>1</sub>A<sub>1</sub></code></th><th><code>A<sub>1</sub>A<sub>2</sub></code></th><th><code>A<sub>2</sub>A<sub>2</sub></code></th></tr></thead>
+              <tbody>
+                <tr><td><code>B<sub>1</sub>B<sub>1</sub></code></td><td>5 cm</td><td>6 cm</td><td>7 cm</td></tr>
+                <tr><td><code>B<sub>1</sub>B<sub>2</sub></code></td><td>6 cm</td><td>7 cm</td><td>8 cm</td></tr>
+                <tr><td><code>B<sub>2</sub>B<sub>2</sub></code></td><td>6 cm</td><td>7 cm</td><td>8 cm</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>Lecture Cross:</strong> <code>A<sub>1</sub>A<sub>2</sub>B<sub>1</sub>B<sub>2</sub></code> (7 cm) &times; <code>A<sub>2</sub>A<sub>2</sub>B<sub>1</sub>B<sub>2</sub></code> (8 cm)<br/>
+            &bull; <strong>Midparent mean:</strong> (7 + 8) / 2 = <strong>7.5 cm</strong>.<br/>
+            &bull; <strong>8 equally likely offspring:</strong> <code>A<sub>1</sub>A<sub>2</sub>B<sub>1</sub>B<sub>1</sub></code> (6), <code>A<sub>1</sub>A<sub>2</sub>B<sub>1</sub>B<sub>2</sub></code> (7), <code>A<sub>1</sub>A<sub>2</sub>B<sub>2</sub>B<sub>1</sub></code> (7), <code>A<sub>1</sub>A<sub>2</sub>B<sub>2</sub>B<sub>2</sub></code> (7), <code>A<sub>2</sub>A<sub>2</sub>B<sub>1</sub>B<sub>1</sub></code> (7), <code>A<sub>2</sub>A<sub>2</sub>B<sub>1</sub>B<sub>2</sub></code> (8), <code>A<sub>2</sub>A<sub>2</sub>B<sub>2</sub>B<sub>1</sub></code> (8), <code>A<sub>2</sub>A<sub>2</sub>B<sub>2</sub>B<sub>2</sub></code> (8).<br/>
+            &bull; <strong>Offspring mean:</strong> 58 / 8 = <strong>7.25 cm</strong> (close to 7.5 cm, but lower because of <strong>dominance</strong> at locus B).
+          </div>
+          <p><strong>Partitioning Phenotypic Variance:</strong></p>
+          <div class="eq-box">V<sub>P</sub> = V<sub>G</sub> + V<sub>E</sub> &nbsp;|&nbsp; V<sub>G</sub> = V<sub>A</sub> + V<sub>D</sub> + V<sub>I</sub> &nbsp;|&nbsp; V<sub>P</sub> = V<sub>A</sub> + V<sub>D</sub> + V<sub>I</sub> + V<sub>E</sub></div>
+          <p>Here <strong>V<sub>A</sub></strong> = additive genetic variance, <strong>V<sub>D</sub></strong> = dominance variance, <strong>V<sub>I</sub></strong> = epistatic/interaction variance (V<sub>D</sub> + V<sub>I</sub> are non-additive). <strong>V<sub>A</sub></strong> matters most for evolution because it is directly exposed to selection, whereas V<sub>D</sub> is harder to measure and usually small for most quantitative traits. V<sub>A</sub> is easiest to measure via heritability.</p>
+        `,
+        check: {
+          q: 'Why is the offspring mean (7.25 cm) in the Deer Mice cross slightly lower than the midparent mean (7.5 cm)?',
+          opts: [
+            'Environmental variance reduced offspring growth.',
+            'Dominance at locus B allows two B1B2 parents to produce recessive B1B1 offspring.',
+            'Epistasis between A and B reduced size.',
+            'Locus A is dominant.'
+          ],
+          ans: 1,
+          exp: 'Two heterozygous B1B2 parents (which show the dominant +1 cm phenotype) produce 1/4 B1B1 recessive offspring that lose that +1 cm boost, pulling the offspring mean down to 7.25 cm.'
+        }
+      },
+      {
+        id: 7,
+        short: '7. Variance & Heritability',
+        title: 'Module 7: Variance Calculation & Heritability (Broad vs. Narrow)',
+        html: `
+          <p><strong>Variance:</strong> The average squared deviation of trait values (<em>x<sub>i</sub></em>) from the mean (<em>x&#772;</em>). The numerator <code>&Sigma;(x<sub>i</sub> - x&#772;)&sup2;</code> is the <strong>Sum of Squares (SS)</strong>.</p>
+          <div class="eq-box">Population (p. 13): V<sub>P</sub> = (1/n) &Sigma;(x - x&#772;)&sup2; &nbsp;&nbsp;|&nbsp;&nbsp; Sample (p. 15 &amp; Exam Sheet): V<sub>x</sub> = &Sigma;(x<sub>i</sub> - x&#772;)&sup2; / (n - 1)</div>
+          <div class="callout callout-rose">
+            <strong>CRITICAL EXAM TRAP:</strong> The symbol for heritability is <code>h&sup2;</code> (or <code>H&sup2;</code>). <strong>NEVER take the square root!</strong>
+          </div>
+          <div class="two-col">
+            <div class="callout">
+              <strong>Broad-Sense Heritability (H&sup2; or h<sub>B</sub>&sup2;)</strong><br/>
+              <div class="eq-box">H&sup2; = h<sub>B</sub>&sup2; = V<sub>G</sub> / V<sub>P</sub></div><br/>
+              Includes additive, dominance, and epistasis (<em>V<sub>A</sub> + V<sub>D</sub> + V<sub>I</sub></em>). Useful for <strong>clonal</strong> or <strong>highly self-fertilizing</strong> species.
+            </div>
+            <div class="callout callout-emerald">
+              <strong>Narrow-Sense Heritability (h&sup2; or h<sub>N</sub>&sup2;)</strong><br/>
+              <div class="eq-box">h&sup2; = h<sub>N</sub>&sup2; = V<sub>A</sub> / V<sub>P</sub></div><br/>
+              Proportion of total phenotypic variance due strictly to <strong>additive genetic variance</strong>. Determines evolutionary rates in <strong>outbreeding species</strong>.
+            </div>
+          </div>
+          <ul>
+            <li><strong>h&sup2; = 0:</strong> V<sub>A</sub> = 0 (no additive genetic variance; offspring do not resemble parents).</li>
+            <li><strong>h&sup2; = 1:</strong> All phenotypic variance is due to additive genetic differences (exact 1:1 resemblance).</li>
+            <li><strong>Typical biological range:</strong> ~0.3 to 0.8.</li>
+          </ul>
+        `,
+        check: {
+          q: 'If V_A = 12, V_D = 4, V_I = 2, and V_E = 22, what are Broad-Sense (H²) and Narrow-Sense (h²) heritability?',
+          opts: ['H² = 0.30, h² = 0.45', 'H² = 0.45, h² = 0.30', 'H² = 0.40, h² = 0.30', 'H² = 0.67, h² = 0.55'],
+          ans: 1,
+          exp: 'V_G = 12 + 4 + 2 = 18. V_P = 18 + 22 = 40. H² = V_G/V_P = 18/40 = 0.45. h² = V_A/V_P = 12/40 = 0.30. (Never take the square root!)'
+        }
+      },
+      {
+        id: 8,
+        short: '8. Regression & Breeder\'s Eq',
+        title: 'Module 8: Measuring & Applying h² (Regression & Breeder\'s Equation)',
+        html: `
+          <p><strong>Property 1 — Parent-Offspring Regression:</strong> Because <em>V<sub>A</sub></em> causes resemblance between parents and offspring, the <strong>slope</strong> of the least-squares regression line plotting <strong>mean offspring trait value (y-axis)</strong> against <strong>midparent trait value (x-axis)</strong> equals <strong>h&sup2;</strong>. (Horizontal line &rarr; h&sup2;=0; moderate slope &rarr; h&sup2;=0.5; steep 1:1 line &rarr; h&sup2;=1). Practical note: requires measuring both parents and rearing offspring individually (e.g., cricket lab example).</p>
+          <p><strong>Property 2 — The Breeder's Equation:</strong></p>
+          <div class="eq-box">R = h&sup2;S &nbsp;&nbsp;&hArr;&nbsp;&nbsp; h&sup2; = R / S</div>
+          <ul>
+            <li><strong>S (Selection differential / coefficient):</strong> Mean of selected parents minus unselected population mean (<code>S = x&#772;<sub>selected</sub> - x&#772;<sub>unselected</sub></code>).</li>
+            <li><strong>R (Response to selection):</strong> Mean of offspring after 1 generation minus unselected population mean (<code>R = x&#772;<sub>offspring</sub> - x&#772;<sub>unselected</sub></code>).</li>
+            <li><strong>Selective breeding applications:</strong> dairy milk yield, racehorse speed, corn protein &amp; oil, tomato growth rate/size/color/ripening time.</li>
+          </ul>
+          <div class="two-col">
+            <div class="callout callout-emerald">
+              <strong>Worked Example A: <em>Nicotiana longiflora</em> Prediction</strong><br/>
+              Unselected mean = 83 cm; Selected parents = 90 cm; h&sup2; = 0.64.<br/>
+              <code>S = 90 - 83 = 7 cm</code><br/>
+              <code>R = h&sup2;S = 0.64 &times; 7 = 4.48 cm</code><br/>
+              <strong>Predicted new mean</strong> = 83 + 4.48 = <strong>87.48 cm</strong> (actual result = 87.9 cm, very close!).
+            </div>
+            <div class="callout">
+              <strong>Worked Example B: Realized h&sup2; = R / S</strong><br/>
+              Earlier generation: Unselected = 70 cm; Selected parents = 81 cm; Offspring = 77 cm.<br/>
+              <code>S = 81 - 70 = 11 cm</code>; <code>R = 77 - 70 = 7 cm</code><br/>
+              <code>h&sup2; = 7 / 11 = 0.636 &approx; 0.64</code><br/>
+              ~64% of phenotypic variance is due to additive heritable genetic differences; ~36% is due to environmental or non-additive genetic variance.
+            </div>
+          </div>
+        `,
+        check: {
+          q: 'In an experiment, unselected mean = 50, selected parents mean = 60, and offspring mean = 54. What is the realized narrow-sense heritability (h²)?',
+          opts: ['0.40', '0.60', '0.63', '2.50'],
+          ans: 0,
+          exp: 'S = 60 - 50 = 10. R = 54 - 50 = 4. Therefore h² = R / S = 4 / 10 = 0.40.'
+        }
+      }
+    ];
+
+    let currentModuleId = 1;
+
+    function renderModuleNav() {
+      const list = document.getElementById('moduleNavList');
+      list.innerHTML = MODULES.map(m => {
+        const done = appState.completedModules.includes(m.id);
+        return `
+          <button class="module-nav-btn ${m.id === currentModuleId ? 'active' : ''}" onclick="selectModule(${m.id})">
+            <span>${m.short}</span>
+            <span class="mod-check-dot ${done ? 'done' : ''}">${done ? '&#10003;' : ''}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModule(id) {
+      currentModuleId = id;
+      renderModuleNav();
+      const m = MODULES.find(x => x.id === id);
+      const done = appState.completedModules.includes(id);
+      const area = document.getElementById('moduleContentArea');
+      area.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${m.title}</h2>
+            <button class="btn btn-sm ${done ? 'btn-emerald' : ''}" onclick="toggleModuleDone(${m.id})">
+              ${done ? '&#10003; Completed' : 'Mark Module Complete'}
+            </button>
+          </div>
+          <div>${m.html}</div>
+          <div class="mini-check">
+            <div class="mini-check-title">Quick Understanding Check</div>
+            <div style="font-weight:600;font-size:14.5px;">${m.check.q}</div>
+            <div class="mc-options">
+              ${m.check.opts.map((o, idx) => `<button class="mc-opt" onclick="checkMini(${m.id}, ${idx}, this)">${o}</button>`).join('')}
+            </div>
+            <div class="mc-feedback" id="miniFb-${m.id}"></div>
+          </div>
+          <div style="margin-top:18px;display:flex;justify-content:space-between;">
+            <button class="btn" ${id === 1 ? 'disabled style="opacity:0.4;"' : `onclick="selectModule(${id - 1})"`}>&larr; Prev Module</button>
+            <button class="btn btn-primary" ${id === 8 ? 'disabled style="opacity:0.4;"' : `onclick="selectModule(${id + 1})"`}>Next Module &rarr;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleModuleDone(id) {
+      if (appState.completedModules.includes(id)) {
+        appState.completedModules = appState.completedModules.filter(x => x !== id);
+      } else {
+        appState.completedModules.push(id);
+        showToast('Module ' + id + ' marked complete!');
+      }
+      saveState();
+      selectModule(id);
+    }
+
+    function checkMini(modId, idx, btnEl) {
+      const m = MODULES.find(x => x.id === modId);
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.mc-opt').forEach((b, i) => {
+        b.disabled = true;
+        if (i === m.check.ans) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('miniFb-' + modId);
+      fb.style.display = 'block';
+      fb.style.background = idx === m.check.ans ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+      fb.innerHTML = (idx === m.check.ans ? '<strong>Correct!</strong> ' : '<strong>Not quite.</strong> ') + m.check.exp;
+    }
+
+    /* ==========================================================================
+       LAB 1: DISCRETE -> CONTINUOUS & P = G + E + POPULATIONS A, B, C
+       ========================================================================== */
+    let lab1Loci = 2;
+    let popABCHighlight = true;
+
+    function setLab1Loci(n) {
+      lab1Loci = n;
+      document.querySelectorAll('[data-loci]').forEach(b => {
+        b.classList.toggle('btn-primary', Number(b.dataset.loci) === n);
+      });
+      renderLab1();
+    }
+
+    function nCr(n, r) {
+      let res = 1;
+      for (let i = 1; i <= r; i++) res = res * (n - i + 1) / i;
+      return res;
+    }
+
+    function normalPDF(x, mu, sigma) {
+      if (sigma <= 0.001) return 0;
+      const z = (x - mu) / sigma;
+      return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+    }
+
+    function renderLab1() {
+      const ve = parseFloat(document.getElementById('veSlider').value);
+      document.getElementById('veSliderVal').textContent = ve.toFixed(2);
+      const svg = document.getElementById('lab1Svg');
+      const W = 760, H = 300, padL = 55, padR = 30, padT = 28, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const alleles = lab1Loci * 2;
+      const classes = alleles + 1;
+      const total = Math.pow(2, alleles);
+      const freqs = [];
+      for (let k = 0; k < classes; k++) freqs.push(nCr(alleles, k) / total);
+
+      // X coordinates for each genotype class on [0, 1]
+      const xs = freqs.map((_, k) => (k + 0.5) / classes);
+      const maxFreq = Math.max(...freqs);
+
+      let html = '';
+      // Axes
+      html += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      html += `<text x="${W/2}" y="${H - 10}" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="700">${lab1Loci === 2 ? 'Petal Length (mm)' : 'Phenotypic Value (# Uppercase Additive Alleles)'}</text>`;
+      html += `<text x="16" y="${H/2}" text-anchor="middle" transform="rotate(-90 16 ${H/2})" fill="var(--text-secondary)" font-size="12" font-weight="700">Frequency</text>`;
+
+      // Bars
+      const barW = Math.min(48, (plotW / classes) * 0.52);
+      const labels2 = ['5.0', '6.5', '8.0', '9.5', '11.0'];
+      const labels1 = ['rr (White)', 'Rr (Pink)', 'RR (Red)'];
+      freqs.forEach((f, k) => {
+        const cx = padL + xs[k] * plotW;
+        const bh = (f / maxFreq) * (plotH * 0.78);
+        const by = H - padB - bh;
+        html += `<rect x="${cx - barW/2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>`;
+        let lbl = String(k);
+        if (lab1Loci === 1) lbl = labels1[k];
+        if (lab1Loci === 2) lbl = labels2[k] + 'mm';
+        if (lab1Loci === 3) lbl = k + ' (' + Math.round(f * 64) + '/64)';
+        if (lab1Loci !== 6 || k % 2 === 0) {
+          html += `<text x="${cx}" y="${H - padB + 16}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="600">${lbl}</text>`;
+        }
+      });
+
+      // Pink individual environmental curves + green combined continuous curve
+      if (ve > 0) {
+        const sigma = ve * (0.65 / classes) * 1.4;
+        const steps = 160;
+        const sumCurve = new Array(steps + 1).fill(0);
+        let maxSum = 0;
+
+        // Compute combined curve first for scaling
+        for (let s = 0; s <= steps; s++) {
+          const xVal = s / steps;
+          let sum = 0;
+          for (let k = 0; k < classes; k++) {
+            sum += freqs[k] * normalPDF(xVal, xs[k], sigma);
+          }
+          sumCurve[s] = sum;
+          if (sum > maxSum) maxSum = sum;
+        }
+        const scaleY = (plotH * 0.85) / Math.max(maxSum, 0.001);
+
+        // Draw pink curves per genotype
+        for (let k = 0; k < classes; k++) {
+          let pts = [];
+          for (let s = 0; s <= steps; s++) {
+            const xVal = s / steps;
+            const yVal = freqs[k] * normalPDF(xVal, xs[k], sigma) * scaleY;
+            if (yVal > 1) {
+              pts.push(`${(padL + xVal * plotW).toFixed(1)},${(H - padB - yVal).toFixed(1)}`);
+            }
+          }
+          if (pts.length > 1) {
+            html += `<polyline points="${pts.join(' ')}" fill="none" stroke="#e11d48" stroke-width="1.6" opacity="0.72"/>`;
+          }
+        }
+
+        // Draw green combined curve
+        let gPts = [];
+        for (let s = 0; s <= steps; s++) {
+          const xVal = s / steps;
+          const yVal = sumCurve[s] * scaleY;
+          gPts.push(`${(padL + xVal * plotW).toFixed(1)},${(H - padB - yVal).toFixed(1)}`);
+        }
+        html += `<polyline points="${gPts.join(' ')}" fill="none" stroke="#059669" stroke-width="3"/>`;
+      }
+
+      svg.innerHTML = html;
+
+      const cap = document.getElementById('lab1Caption');
+      if (ve === 0) {
+        cap.innerHTML = `<strong>V<sub>E</sub> = 0 (Purely Genetic):</strong> Notice how increasing loci from 1 (Snapdragons 1:2:1) &rarr; 2 (Petal Length) &rarr; 3 (Wheat 1:6:15:20:15:6:1) &rarr; 6 makes the discrete bars approach a bell curve even without environmental variance.`;
+      } else if (lab1Loci === 2 && ve >= 0.35) {
+        cap.innerHTML = `<strong>Overlap Active (2 Loci Petal Length):</strong> The pink environmental curves around <code>AaBb</code> (8.0 mm) and <code>AABb</code> (9.5 mm) now <strong>overlap</strong>! Some <code>AaBb</code> plants have longer petals than <code>AABb</code> plants due to positive environmental deviation, and the green combined curve becomes smooth and continuous.`;
+      } else {
+        cap.innerHTML = `<strong>Combining G + E:</strong> Pink curves show environmental variation within each genotype; the green curve is the resulting continuous population distribution.`;
+      }
+    }
+
+    function togglePopABCHighlight() {
+      popABCHighlight = !popABCHighlight;
+      renderPopABC();
+    }
+
+    function renderPopABC() {
+      const svg = document.getElementById('popABCSvg');
+      const W = 760, H = 220, padL = 45, padB = 34;
+      let html = `<line x1="${padL}" y1="${H - padB}" x2="${W - 25}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      html += `<line x1="${padL}" y1="20" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+
+      function drawBell(mu, sigma, peakH, color, label, labelXOffset) {
+        let pts = [];
+        for (let x = padL; x <= W - 25; x += 4) {
+          const z = (x - mu) / sigma;
+          const y = H - padB - peakH * Math.exp(-0.5 * z * z);
+          pts.push(`${x},${y.toFixed(1)}`);
+        }
+        html += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.8"/>`;
+        html += `<line x1="${mu}" y1="${H - padB}" x2="${mu}" y2="${H - padB - peakH - 8}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1.4"/>`;
+        html += `<text x="${mu + labelXOffset}" y="${H - padB - peakH - 12}" text-anchor="middle" fill="${color}" font-size="13" font-weight="800">${label}</text>`;
+      }
+
+      drawBell(250, 62, 145, '#4f46e5', 'Pop A', -38);
+      drawBell(250, 30, 105, '#059669', 'Pop B', 34);
+      drawBell(560, 62, 145, '#d97706', 'Pop C', 0);
+
+      if (popABCHighlight) {
+        html += `<text x="250" y="${H - 10}" text-anchor="middle" fill="var(--emerald)" font-size="12" font-weight="700">A &amp; B: Same Mean (x̄), Unequal Variance</text>`;
+        html += `<line x1="312" y1="120" x2="498" y2="120" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>`;
+        html += `<text x="405" y="112" text-anchor="middle" fill="#e11d48" font-size="12" font-weight="700">A &amp; C: Equal Variance, Different Mean</text>`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* ==========================================================================
+       LAB 2: CALIFORNIA ELEVATION TRANSECT
+       ========================================================================== */
+    let lab2Mode = 'mather';
+    let lab2Origin = 'stanford';
+
+    function setLab2Mode(mode) {
+      lab2Mode = mode;
+      document.getElementById('btnModeMather').classList.toggle('btn-primary', mode === 'mather');
+      document.getElementById('btnModeRecip').classList.toggle('btn-primary', mode === 'reciprocal');
+      document.getElementById('lab2OriginPicker').style.display = mode === 'reciprocal' ? 'flex' : 'none';
+      renderLab2();
+    }
+
+    function setLab2Origin(orig) {
+      lab2Origin = orig;
+      document.querySelectorAll('[data-origin]').forEach(b => {
+        b.classList.toggle('btn-primary', b.dataset.origin === orig);
+      });
+      renderLab2();
+    }
+
+    function renderLab2() {
+      const svg = document.getElementById('lab2Svg');
+      let html = '';
+      // Mountain slope background
+      html += `<path d="M 80 280 Q 260 270 380 175 T 670 60 L 720 60 L 720 280 Z" fill="var(--accent-soft)" opacity="0.55"/>`;
+      html += `<path d="M 80 280 Q 260 270 380 175 T 670 60" fill="none" stroke="var(--border-strong)" stroke-width="3"/>`;
+
+      const sites = [
+        { key: 'stanford', name: 'Stanford (30 m)', x: 140, y: 268 },
+        { key: 'mather', name: 'Mather (1,400 m)', x: 380, y: 175 },
+        { key: 'timberline', name: 'Timberline (3,000 m)', x: 620, y: 74 }
+      ];
+
+      sites.forEach(s => {
+        html += `<circle cx="${s.x}" cy="${s.y}" r="5" fill="var(--text-primary)"/>`;
+        html += `<text x="${s.x}" y="${s.y + 22}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">${s.name}</text>`;
+      });
+
+      const cap = document.getElementById('lab2Caption');
+
+      if (lab2Mode === 'mather') {
+        // 6 Mather genotypes at all 3 sites
+        const heights = {
+          stanford: [52, 44, 38, 60, 48, 32],
+          mather: [62, 54, 46, 50, 42, 36],
+          timberline: [22, 18, 25, 16, 20, 14]
+        };
+        const colors = ['#4f46e5', '#059669', '#d97706', '#e11d48', '#0284c7', '#7c3aed'];
+        sites.forEach(s => {
+          heights[s.key].forEach((h, i) => {
+            const px = s.x - 45 + i * 18;
+            html += `<line x1="${px}" y1="${s.y}" x2="${px}" y2="${s.y - h}" stroke="${colors[i]}" stroke-width="4" stroke-linecap="round"/>`;
+            html += `<circle cx="${px}" cy="${s.y - h}" r="3.5" fill="${colors[i]}"/>`;
+          });
+        });
+        cap.innerHTML = `<strong>Mode A — 6 Mather Genotypes Across 3 Elevations (V<sub>P</sub> = V<sub>G</sub> + V<sub>E</sub>):</strong> Differences among the 6 colored stems <em>within</em> a single site reflect genetic variance (<strong>V<sub>G</sub></strong>). Dramatic height reductions across altitudes (e.g., short/spindly at Timberline 3000m) reflect environmental variance (<strong>V<sub>E</sub></strong>).`;
+      } else {
+        // Reciprocal cuttings
+        const perf = {
+          stanford: { stanford: { h: 72, txt: 'Thrives (Native)', col: '#059669' }, mather: { h: 32, txt: 'Smaller', col: '#d97706' }, timberline: { h: 0, txt: 'DIED', col: '#e11d48' } },
+          mather: { stanford: { h: 34, txt: 'Smaller', col: '#d97706' }, mather: { h: 68, txt: 'Thrives (Native)', col: '#059669' }, timberline: { h: 28, txt: 'Smaller', col: '#d97706' } },
+          timberline: { stanford: { h: 22, txt: 'Poor / Small', col: '#e11d48' }, mather: { h: 52, txt: 'Does Well', col: '#0284c7' }, timberline: { h: 64, txt: 'Thrives (Native)', col: '#059669' } }
+        };
+        const cur = perf[lab2Origin];
+        sites.forEach(s => {
+          const p = cur[s.key];
+          if (p.h > 0) {
+            html += `<path d="M ${s.x} ${s.y} L ${s.x - 14} ${s.y - p.h*0.7} L ${s.x} ${s.y - p.h} L ${s.x + 14} ${s.y - p.h*0.7} Z" fill="${p.col}" opacity="0.85"/>`;
+            html += `<text x="${s.x}" y="${s.y - p.h - 10}" text-anchor="middle" fill="${p.col}" font-size="12" font-weight="800">${p.txt}</text>`;
+          } else {
+            html += `<text x="${s.x}" y="${s.y - 16}" text-anchor="middle" fill="#e11d48" font-size="15" font-weight="900">&times; DIED</text>`;
+          }
+        });
+        cap.innerHTML = `<strong>Mode B — Reciprocal Cuttings from ${lab2Origin.toUpperCase()}:</strong> Each population performs best at its native elevation—demonstrating <strong>local adaptation</strong> and previewing <strong>G &times; E interaction</strong> (Stanford cuttings literally die at 3,000 m Timberline!).`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* ==========================================================================
+       LAB 3: GENE ACTION (SHRIMP, BUTTERFLY, DEER MICE)
+       ========================================================================== */
+    function renderShrimp() {
+      const thresh = parseFloat(document.getElementById('shrimpSlider').value);
+      document.getElementById('shrimpThreshVal').textContent = thresh.toFixed(1) + ' mm';
+      const svg = document.getElementById('shrimpSvg');
+      const genotypes = [
+        { g: 'aa', size: 4, x: 70 },
+        { g: 'Aa', size: 7, x: 180 },
+        { g: 'AA', size: 10, x: 290 }
+      ];
+      const base = 155, scale = 11;
+      let html = `<line x1="30" y1="${base}" x2="335" y2="${base}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      const ty = base - thresh * scale;
+      html += `<line x1="30" y1="${ty}" x2="335" y2="${ty}" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4"/>`;
+      html += `<text x="332" y="${ty - 5}" text-anchor="end" fill="#e11d48" font-size="11" font-weight="700">Escape Threshold (${thresh}mm)</text>`;
+
+      genotypes.forEach(item => {
+        const safe = item.size >= thresh;
+        const bh = item.size * scale;
+        html += `<rect x="${item.x - 26}" y="${base - bh}" width="52" height="${bh}" rx="4" fill="${safe ? 'var(--emerald-soft)' : 'var(--rose-soft)'}" stroke="${safe ? 'var(--emerald)' : 'var(--rose)'}" stroke-width="2"/>`;
+        html += `<text x="${item.x}" y="${base + 16}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">${item.g} (${item.size}mm)</text>`;
+        html += `<text x="${item.x}" y="${base - bh - 5}" text-anchor="middle" fill="${safe ? 'var(--emerald)' : 'var(--rose)'}" font-size="11" font-weight="800">${safe ? 'SAFE' : 'EATEN'}</text>`;
+      });
+      svg.innerHTML = html;
+
+      const cap = document.getElementById('shrimpCaption');
+      if (thresh > 4 && thresh <= 7) {
+        cap.innerHTML = `<strong>Dominant for Predation Resistance!</strong> Body size is strictly <em>additive</em> (4, 7, 10 mm), but because <code>Aa</code> exceeds the ${thresh}mm threshold, <code>Aa</code> and <code>AA</code> have the exact same high survival.`;
+      } else if (thresh > 7 && thresh <= 10) {
+        cap.innerHTML = `<strong>Recessive for Predation Resistance!</strong> Now only <code>AA</code> escapes predation, while <code>Aa</code> and <code>aa</code> are eaten.`;
+      } else {
+        cap.innerHTML = `At threshold ${thresh}mm, all genotypes share the same predation outcome. Move the slider between 4.5 and 7.0 mm to recreate the lecture example!`;
+      }
+    }
+
+    let bflyBg = 'B_';
+    function setButterflyBg(bg) {
+      bflyBg = bg;
+      document.getElementById('btnBflyB').classList.toggle('btn-primary', bg === 'B_');
+      document.getElementById('btnBflyb').classList.toggle('btn-primary', bg === 'bb');
+      renderButterfly();
+    }
+
+    function renderButterfly() {
+      const data = bflyBg === 'B_'
+        ? [{ g: 'CC', v: 41.91 }, { g: 'Cc', v: 40.81 }, { g: 'cc', v: 40.94 }]
+        : [{ g: 'CC', v: 40.96 }, { g: 'Cc', v: 42.13 }, { g: 'cc', v: 41.62 }];
+      const svg = document.getElementById('butterflySvg');
+      const minV = 40.4, maxV = 42.4, base = 155, top = 28;
+      let html = `<line x1="40" y1="${base}" x2="330" y2="${base}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      const xs = [90, 185, 280];
+      const pts = data.map((d, i) => {
+        const y = base - ((d.v - minV) / (maxV - minV)) * (base - top);
+        return { ...d, x: xs[i], y };
+      });
+      html += `<polyline points="${pts.map(p => `${p.x},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${bflyBg === 'B_' ? '#e11d48' : '#059669'}" stroke-width="3"/>`;
+      pts.forEach(p => {
+        const isHet = p.g === 'Cc';
+        html += `<circle cx="${p.x}" cy="${p.y}" r="${isHet ? 7 : 5}" fill="${isHet ? (bflyBg === 'B_' ? '#e11d48' : '#059669') : 'var(--accent)'}"/>`;
+        html += `<text x="${p.x}" y="${p.y - 11}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">${p.v}</text>`;
+        html += `<text x="${p.x}" y="${base + 18}" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="700">${p.g}</text>`;
+      });
+      svg.innerHTML = html;
+      document.getElementById('butterflyCaption').innerHTML = bflyBg === 'B_'
+        ? `<strong>B_ Background &rarr; UNDERDOMINANCE at C locus:</strong> Heterozygote <code>Cc</code> (40.81 mm) is the <em>smallest</em>.`
+        : `<strong>bb Background &rarr; OVERDOMINANCE at C locus:</strong> Heterozygote <code>Cc</code> (42.13 mm) is the <em>largest</em>.`;
+    }
+
+    const DM_GENOS = ['A1A1B1B1', 'A1A1B1B2', 'A1A1B2B2', 'A1A2B1B1', 'A1A2B1B2', 'A1A2B2B2', 'A2A2B1B1', 'A2A2B1B2', 'A2A2B2B2'];
+    function dmSize(geno) {
+      let s = 5;
+      const aPart = geno.slice(0, 4);
+      const bPart = geno.slice(4, 8);
+      if (aPart === 'A1A2') s += 1;
+      if (aPart === 'A2A2') s += 2;
+      if (bPart.includes('B2')) s += 1;
+      return s;
+    }
+    function dmGametes(geno) {
+      const a1 = geno.slice(0, 2), a2 = geno.slice(2, 4);
+      const b1 = geno.slice(4, 6), b2 = geno.slice(6, 8);
+      return [a1 + b1, a1 + b2, a2 + b1, a2 + b2];
+    }
+    function normGeno(g1, g2) {
+      const a = [g1.slice(0, 2), g2.slice(0, 2)].sort().join('');
+      const b = [g1.slice(2, 4), g2.slice(2, 4)].sort().join('');
+      return a + b;
+    }
+
+    function initDeerMiceSelects() {
+      const opts = DM_GENOS.map(g => `<option value="${g}">${g} (${dmSize(g)} cm)</option>`).join('');
+      document.getElementById('dmP1').innerHTML = opts;
+      document.getElementById('dmP2').innerHTML = opts;
+      resetDeerMiceDefault();
+    }
+    function resetDeerMiceDefault() {
+      document.getElementById('dmP1').value = 'A1A2B1B2';
+      document.getElementById('dmP2').value = 'A2A2B1B2';
+      renderDeerMice();
+    }
+    function renderDeerMice() {
+      const p1 = document.getElementById('dmP1').value;
+      const p2 = document.getElementById('dmP2').value;
+      const s1 = dmSize(p1), s2 = dmSize(p2), mid = (s1 + s2) / 2;
+      const g1 = dmGametes(p1), g2 = dmGametes(p2);
+      const counts = {};
+      let sum = 0;
+      for (const x of g1) {
+        for (const y of g2) {
+          const child = normGeno(x, y);
+          counts[child] = (counts[child] || 0) + 1;
+          sum += dmSize(child);
+        }
+      }
+      const offMean = sum / 16;
+      document.getElementById('dmStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Parent 1</div><div class="stat-val">${s1} cm</div></div>
+        <div class="stat-box"><div class="stat-label">Parent 2</div><div class="stat-val">${s2} cm</div></div>
+        <div class="stat-box"><div class="stat-label">Midparent x&#772;</div><div class="stat-val">${mid.toFixed(2)} cm</div></div>
+        <div class="stat-box"><div class="stat-label">Offspring x&#772;</div><div class="stat-val" style="color:var(--emerald);">${offMean.toFixed(2)} cm</div></div>
+      `;
+      const rows = Object.entries(counts).map(([g, c]) =>
+        `<tr><td><code>${g}</code></td><td>${c}/16 (${(c/16*100).toFixed(1)}%)</td><td><strong>${dmSize(g)} cm</strong></td></tr>`
+      ).join('');
+      document.getElementById('dmOffspringList').innerHTML = `
+        <table class="data-table"><thead><tr><th>Offspring Genotype</th><th>Proportion</th><th>Size (cm)</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+      const diff = (offMean - mid).toFixed(2);
+      document.getElementById('dmExplain').innerHTML = Math.abs(offMean - mid) < 0.001
+        ? `<strong>Exact Match!</strong> Offspring mean (${offMean.toFixed(2)} cm) equals midparent mean (${mid.toFixed(2)} cm) because dominance at locus B did not create a hidden recessive segregation gap in this specific cross.`
+        : `<strong>Dominance Gap (${diff} cm):</strong> Offspring mean (${offMean.toFixed(2)} cm) differs from midparent mean (${mid.toFixed(2)} cm) because of <strong>dominance at locus B</strong> (non-additive genetic variance V<sub>D</sub>).`;
+    }
+
+    /* ==========================================================================
+       LAB 4: REGRESSION, BREEDER'S EQUATION & VARIANCE CALCULATOR
+       ========================================================================== */
+    function setRegH2(v) {
+      document.getElementById('regH2Slider').value = v;
+      renderRegression();
+    }
+    // Deterministic pseudo-random offsets for clean scatter plot
+    const REG_SEEDS = [-0.8, 0.5, -0.3, 0.9, -0.6, 0.2, 0.7, -0.9, 0.4, -0.1, 0.6, -0.5, 0.3, -0.7, 0.8, -0.2, 0.1, -0.4];
+    function renderRegression() {
+      const h2 = parseFloat(document.getElementById('regH2Slider').value);
+      document.getElementById('regH2Val').textContent = h2.toFixed(2);
+      const svg = document.getElementById('regSvg');
+      const W = 380, H = 240, padL = 46, padR = 20, padT = 20, padB = 38;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      let html = `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      html += `<text x="${padL + pw/2}" y="${H - 8}" text-anchor="middle" fill="var(--text-secondary)" font-size="11.5" font-weight="700">Midparent Trait Value (Short &rarr; Tall)</text>`;
+      html += `<text x="14" y="${padT + ph/2}" text-anchor="middle" transform="rotate(-90 14 ${padT + ph/2})" fill="var(--text-secondary)" font-size="11.5" font-weight="700">Mean Offspring</text>`;
+
+      // Regression line centered at (0.5, 0.5)
+      const y0 = 0.5 + h2 * (0.05 - 0.5);
+      const y1 = 0.5 + h2 * (0.95 - 0.5);
+      html += `<line x1="${padL + 0.05*pw}" y1="${H - padB - y0*ph}" x2="${padL + 0.95*pw}" y2="${H - padB - y1*ph}" stroke="#4f46e5" stroke-width="3"/>`;
+
+      const noise = (1 - h2) * 0.22 + 0.02;
+      REG_SEEDS.forEach((s, i) => {
+        const xv = 0.08 + (i / (REG_SEEDS.length - 1)) * 0.84;
+        const yv = Math.max(0.05, Math.min(0.95, 0.5 + h2 * (xv - 0.5) + s * noise));
+        html += `<circle cx="${(padL + xv*pw).toFixed(1)}" cy="${(H - padB - yv*ph).toFixed(1)}" r="4" fill="#059669" opacity="0.85"/>`;
+      });
+      svg.innerHTML = html;
+      document.getElementById('regCaption').innerHTML = h2 === 0
+        ? `<strong>h&sup2; = 0 (Flat Slope):</strong> V<sub>A</sub> = 0. Offspring do not resemble parents.`
+        : h2 === 1
+          ? `<strong>h&sup2; = 1 (1:1 Slope):</strong> All phenotypic variance is additive genetic; exact resemblance.`
+          : `<strong>Slope = ${h2.toFixed(2)}:</strong> ${(h2*100).toFixed(0)}% of phenotypic variance is due to additive genetic variance (V<sub>A</sub>).`;
+    }
+
+    function loadTobaccoA() {
+      document.getElementById('brUnsel').value = 83;
+      document.getElementById('brSel').value = 90;
+      document.getElementById('brH2').value = 0.64;
+      renderBreeders();
+    }
+    function loadTobaccoB() {
+      document.getElementById('brUnsel').value = 70;
+      document.getElementById('brSel').value = 81;
+      document.getElementById('brH2').value = 0.64;
+      renderBreeders();
+    }
+    function renderBreeders() {
+      const unsel = parseFloat(document.getElementById('brUnsel').value) || 0;
+      const sel = parseFloat(document.getElementById('brSel').value) || 0;
+      const h2 = Math.max(0, Math.min(1, parseFloat(document.getElementById('brH2').value) || 0));
+      const S = sel - unsel;
+      const R = h2 * S;
+      const newMean = unsel + R;
+
+      document.getElementById('breedStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Selection (S)</div><div class="stat-val">${S.toFixed(2)}</div></div>
+        <div class="stat-box"><div class="stat-label">Response (R)</div><div class="stat-val" style="color:var(--emerald);">${R.toFixed(2)}</div></div>
+        <div class="stat-box"><div class="stat-label">New Mean</div><div class="stat-val" style="color:var(--amber);">${newMean.toFixed(2)}</div></div>
+      `;
+
+      const svg = document.getElementById('breedSvg');
+      const W = 380, H = 185, base = 152;
+      const minX = Math.min(unsel, sel, newMean) - Math.max(6, Math.abs(S) * 0.9);
+      const maxX = Math.max(unsel, sel, newMean) + Math.max(6, Math.abs(S) * 0.9);
+      const mapX = v => 25 + ((v - minX) / Math.max(1, maxX - minX)) * (W - 50);
+
+      let html = `<line x1="20" y1="${base}" x2="${W - 20}" y2="${base}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      function bell(mu, col, label, yOff) {
+        const cx = mapX(mu);
+        let pts = [];
+        for (let px = 20; px <= W - 20; px += 4) {
+          const z = (px - cx) / 28;
+          const py = base - 95 * Math.exp(-0.5 * z * z);
+          pts.push(`${px},${py.toFixed(1)}`);
+        }
+        html += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+        html += `<line x1="${cx}" y1="${base}" x2="${cx}" y2="${base - 98}" stroke="${col}" stroke-dasharray="3 3"/>`;
+        html += `<text x="${cx}" y="${yOff}" text-anchor="middle" fill="${col}" font-size="11" font-weight="800">${label} (${mu.toFixed(1)})</text>`;
+      }
+      bell(unsel, '#64748b', 'Unselected', 20);
+      bell(newMean, '#059669', 'Offspring', 35);
+      bell(sel, '#4f46e5', 'Selected', 50);
+      svg.innerHTML = html;
+    }
+
+    function renderVarCalc() {
+      const raw = document.getElementById('varInput').value;
+      const nums = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+      const out = document.getElementById('varOutput');
+      if (nums.length < 2) {
+        out.innerHTML = `<p style="color:var(--rose);font-size:13.5px;">Please enter at least 2 valid comma-separated numbers.</p>`;
+        return;
+      }
+      const n = nums.length;
+      const mean = nums.reduce((a, b) => a + b, 0) / n;
+      let ss = 0;
+      const rows = nums.map((x, i) => {
+        const dev = x - mean;
+        const sq = dev * dev;
+        ss += sq;
+        return `<tr><td>${i + 1}</td><td>${x}</td><td>${dev.toFixed(3)}</td><td>${sq.toFixed(4)}</td></tr>`;
+      }).join('');
+      const vx = ss / (n - 1);
+      const vp = ss / n;
+      out.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">n</div><div class="stat-val">${n}</div></div>
+          <div class="stat-box"><div class="stat-label">Mean (x&#772;)</div><div class="stat-val">${mean.toFixed(3)}</div></div>
+          <div class="stat-box"><div class="stat-label">Sum of Squares</div><div class="stat-val">${ss.toFixed(3)}</div></div>
+          <div class="stat-box"><div class="stat-label">Sample V<sub>x</sub> (n-1)</div><div class="stat-val" style="color:var(--emerald);">${vx.toFixed(4)}</div></div>
+          <div class="stat-box"><div class="stat-label">Pop V<sub>P</sub> (n)</div><div class="stat-val" style="color:var(--amber);">${vp.toFixed(4)}</div></div>
+        </div>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>i</th><th>x<sub>i</sub></th><th>x<sub>i</sub> - x&#772;</th><th>(x<sub>i</sub> - x&#772;)&sup2;</th></tr></thead><tbody>${rows}</tbody></table></div>
+      `;
+    }
+
+    /* ==========================================================================
+       QUIZ BANK (38 EXAM-GRADE QUESTIONS COVERING EVERY DETAIL)
+       ========================================================================== */
+    const QUIZ_BANK = [
+      { id: 1, mod: 1, q: 'How do quantitative (metric) traits differ from classic Mendelian traits like round vs. wrinkled peas?', opts: ['They are scored into discrete categories.', 'They are continuously distributed, usually polygenic, and must be measured rather than scored.', 'They are always controlled by a single locus with 2 alleles.', 'They are unaffected by environmental variation.'], ans: 1, exp: 'Quantitative (complex/metric) traits are continuously distributed, typically polygenic, and require measurement rather than categorical scoring.' },
+      { id: 2, mod: 1, q: 'Classical quantitative genetics separates genetic and environmental variance by relying on what fact?', opts: ['Genetic markers are evenly spaced across chromosomes.', 'Related individuals (parents, offspring, siblings) share a known proportion of their genes.', 'All mutations are additive.', 'Environmental variance is constant across generations.'], ans: 1, exp: 'Classical quantitative genetics measures phenotypes of relatives with known genetic relationships to statistically partition variance.' },
+      { id: 3, mod: 1, q: 'What is a major limitation of traditional/classical quantitative genetics compared to modern quantitative genetics?', opts: ['It cannot be applied to animals.', 'It stops at statistical estimates (like heritability) and cannot identify which genes are involved, how many exist, or where they sit on chromosomes.', 'It cannot estimate response to selection.', 'It requires whole-genome sequencing.'], ans: 1, exp: 'Classical quantitative genetics provides statistical estimates like h², whereas modern methods (QTL/GWAS) use genetic markers to locate chromosomal regions and candidate genes.' },
+      { id: 4, mod: 1, q: 'Where does the genetic information come from in modern quantitative genetics (QTL mapping / GWAS)?', opts: ['Only from parent-offspring regressions.', 'From a genetic map generated using markers scattered across the genome.', 'From counting F2 pea phenotypes.', 'From clonal cuttings alone.'], ans: 1, exp: 'Modern quantitative genetics statistically relates variation in genome-wide markers (via a genetic map) to phenotypic variation.' },
+      { id: 5, mod: 1, q: 'What does genetic architecture research (e.g., QTL studies) typically reveal about quantitative traits?', opts: ['Every trait is controlled by 1,000 genes of identical tiny effect.', 'Often a few major-effect genes plus minor modifier loci shape the phenotype.', 'Quantitative traits never involve epistasis.', 'Only sex chromosomes affect quantitative traits.'], ans: 1, exp: 'Rather than purely equal tiny-effect genes, quantitative traits often show a tapering architecture with a few major-effect genes plus minor modifier loci.' },
+
+      { id: 6, mod: 2, q: 'In snapdragons (RR red × rr white), the F2 generation shows a 1:2:1 ratio (red : pink : white). What type of gene action and distribution is this?', opts: ['Complete dominance; continuous distribution.', 'Intermediate dominance (additive); discrete distribution.', 'Epistasis; continuous distribution.', 'Overdominance; discrete distribution.'], ans: 1, exp: 'Snapdragon flower color is a 1-locus additive (intermediate dominance) trait that produces a discrete 3-bar distribution.' },
+      { id: 7, mod: 2, q: 'In the 3-gene additive wheat kernel color cross (AABBCC × aabbcc), how many F2 phenotypic classes are produced and what is their ratio?', opts: ['3 classes; 1:2:1', '5 classes; 1:4:6:4:1', '7 classes; 1:6:15:20:15:6:1', '9 classes; 1:8:28:56:70:56:28:8:1'], ans: 2, exp: '3 additive loci (6 alleles) yield 7 color classes (0 to 6 pigment alleles) in a 1 : 6 : 15 : 20 : 15 : 6 : 1 ratio (64 total).' },
+      { id: 8, mod: 2, q: 'Why do we use statistical measures of mean (x̄) and variance (V) in quantitative genetics?', opts: ['Because underlying alleles are usually unknown and cannot simply be counted.', 'Because allele frequencies do not exist for polygenic traits.', 'Because variance is always equal to heritability.', 'Because means are properties of individual organisms.'], ans: 0, exp: 'When underlying alleles are unknown, populations are characterized statistically by their mean and variance.' },
+      { id: 9, mod: 2, q: 'In the lecture comparison of Populations A, B, and C, how do Populations A and B compare?', opts: ['Different means, equal variances.', 'Same mean (x̄), unequal variances (A wider than B).', 'Same mean and same variance.', 'Different means and different variances.'], ans: 1, exp: 'Populations A and B share the exact same mean (x̄) but have unequal variances, while A and C have equal variances but different means.' },
+      { id: 10, mod: 2, q: 'Which statement about means, variances, and allele frequencies is TRUE?', opts: ['They are properties of individual organisms.', 'They are properties of POPULATIONS, not individuals.', 'Only variance is a population property.', 'They only apply to discrete traits.'], ans: 1, exp: 'Means, variances, and allele frequencies are all properties of populations, never of a single individual.' },
+
+      { id: 11, mod: 3, q: 'In the individual phenotype equation P_i = G_i + E_i, what does E_i represent?', opts: ['Epistatic interaction.', 'Environmental deviation causing individuals with the same genotype to deviate continuously from G_i.', 'Evolutionary fitness.', 'Expected allele frequency.'], ans: 1, exp: 'E_i is the environmental deviation (due to temp, rain, sunlight, diet, etc.) that shifts an individual\'s phenotype around its genotypic value G_i.' },
+      { id: 12, mod: 3, q: 'In the 2-loci petal length example (baseline aabb = 5.0 mm, +1.5 mm per long allele), what is the petal length and frequency of AaBb?', opts: ['8.0 mm; 1/4', '8.0 mm; 1/16', '9.5 mm; 1/8', '6.5 mm; 1/4'], ans: 0, exp: 'AaBb has 2 long alleles (5.0 + 2×1.5 = 8.0 mm) and occurs at frequency 4/16 = 1/4.' },
+      { id: 13, mod: 3, q: 'In the AABB 12-environment table (G = 11.0 mm), environmental deviations range from -0.9 to +1.0 mm. What is the average trait value across all 12 environments?', opts: ['10.1 mm', '11.0 mm (G)', '12.0 mm', '0.0 mm'], ans: 1, exp: 'Environmental deviations vary continuously around zero, so the average phenotype of AABB across environments remains its genotypic value G = 11.0 mm.' },
+      { id: 14, mod: 3, q: 'Even in the complete ABSENCE of environmental variation, what happens as you increase the number of additive loci (1 → 2 → 6 loci)?', opts: ['The trait becomes more discrete.', 'The trait becomes progressively more continuous.', 'The mean drops to zero.', 'Heritability becomes zero.'], ans: 1, exp: 'Increasing the number of loci increases the number of phenotypic classes, making the distribution more continuous even without environmental variance.' },
+      { id: 15, mod: 3, q: 'What is the key consequence of combining G + E across multiple genotypes in the 2-loci petal length figure?', opts: ['Each genotype remains strictly separated.', 'Environmental bell curves cause overlap between neighboring genotypes (e.g., some AaBb exceed AABb), smoothing discrete bars into a continuous curve.', 'V_G becomes zero.', 'All plants become 8.0 mm tall.'], ans: 1, exp: 'Environmental deviations cause neighboring genotypes to overlap, smoothing discrete genetic steps into a continuous curve.' },
+
+      { id: 16, mod: 4, q: 'What is a common garden experiment?', opts: ['Growing one clone in many different soils.', 'Raising individuals from populations with different phenotypic means in the same common environment to test if differences are genetic or environmental.', 'Crossing two species in a greenhouse.', 'Measuring only wild populations without transplanting.'], ans: 1, exp: 'A common garden experiment raises individuals from different populations in a single shared environment to separate genetic from environmental causes.' },
+      { id: 17, mod: 4, q: 'How do you isolate purely environmental effects on a trait?', opts: ['Raise genetically identical individuals (same genotype) under different environmental conditions (e.g., high vs. low nutrient).', 'Raise different species in the same environment.', 'Calculate the midparent value.', 'Measure only one individual.'], ans: 0, exp: 'Keeping genotype constant while varying the environment (e.g., high vs. low nutrients) isolates environmental effects.' },
+      { id: 18, mod: 4, q: 'In the California elevation experiment with 6 Mather genotypes grown at Stanford (30m), Mather (1400m), and Timberline (3000m), what does variation AMONG genotypes within a site represent?', opts: ['V_E', 'V_G', 'S', 'R'], ans: 1, exp: 'Differences among genotypes in the same environment represent genetic variance (V_G), while differences across elevations represent V_E.' },
+      { id: 19, mod: 4, q: 'In the California reciprocal cuttings experiment, how did Timberline (3000 m) cuttings perform across the three sites?', opts: ['Died at Timberline, thrived at Stanford.', 'Thrived at Timberline, did well at Mather, performed poorly/small at Stanford (30 m).', 'Thrived equally at all three elevations.', 'Died at Mather.'], ans: 1, exp: 'Timberline cuttings were locally adapted to high elevation—thriving at Timberline, doing well at Mather, and performing poorly at low-elevation Stanford.' },
+
+      { id: 20, mod: 5, q: 'In the 2×2 interaction table of gene action, what is an interaction WITHIN a locus vs. BETWEEN loci?', opts: ['Within = Epistasis; Between = Dominance.', 'Within = Dominance; Between = Epistasis.', 'Within = Additive; Between = Dominance.', 'Both are called Epistasis.'], ans: 1, exp: 'Interaction within a locus is Dominance; interaction between different loci is Epistasis. No interaction in either case is Additive.' },
+      { id: 21, mod: 5, q: 'In the shrimp predation example, how can a single locus be BOTH additive and dominant?', opts: ['It is additive for body size, but dominant for predation resistance once heterozygotes exceed the fish size threshold.', 'It is dominant for body size and additive for predation resistance.', 'It mutates during predation.', 'It only works in clonal shrimp.'], ans: 0, exp: 'Dominance is specific to a given locus AND a given trait: heterozygotes have intermediate size (additive) yet share the same low predation risk as large homozygotes (dominant).' },
+      { id: 22, mod: 5, q: 'What is epistasis?', opts: ['Interaction between alleles at the same locus.', 'Interaction between alleles at DIFFERENT loci, where the phenotypic effect of a genotype at one locus depends on alleles at another locus.', 'Environmental modification of phenotype.', 'Random genetic drift.'], ans: 1, exp: 'Epistasis is gene-by-gene (between-locus) interaction.' },
+      { id: 23, mod: 5, q: 'In Smith (1980) butterfly forewing length, what is the mean forewing length of B_ Cc individuals, and what does it demonstrate?', opts: ['42.13 mm; overdominance.', '40.81 mm; underdominance at the C locus in B_ butterflies.', '41.91 mm; complete dominance.', '40.96 mm; additive gene action.'], ans: 1, exp: 'In B_ butterflies, Cc (40.81 mm) is smaller than both CC (41.91) and cc (40.94), showing underdominance—whereas in bb butterflies, Cc (42.13 mm) is largest (overdominance).' },
+
+      { id: 24, mod: 6, q: 'In the Deer Mice example (A1A1B1B1 = 5 cm, +1 per A2, +1 if ≥1 B2), what is the size of A1A2B2B2?', opts: ['6 cm', '7 cm', '8 cm', '9 cm'], ans: 1, exp: 'Baseline 5 cm + 1 cm (one A2 allele) + 1 cm (at least one B2 allele) = 7 cm.' },
+      { id: 25, mod: 6, q: 'In the lecture Deer Mice cross (A1A2B1B2 × A2A2B1B2), what are the midparent mean and offspring mean?', opts: ['Midparent = 7.5 cm; Offspring = 7.5 cm', 'Midparent = 7.5 cm; Offspring = 7.25 cm', 'Midparent = 7.0 cm; Offspring = 7.25 cm', 'Midparent = 8.0 cm; Offspring = 7.5 cm'], ans: 1, exp: 'Parents are 7 cm and 8 cm (midparent = 7.5 cm). The 8 equally likely offspring sum to 58 cm (58/8 = 7.25 cm) because of dominance at locus B.' },
+      { id: 26, mod: 6, q: 'How is total genetic variance (V_G) partitioned into its three components?', opts: ['V_G = V_P + V_E', 'V_G = V_A + V_D + V_I', 'V_G = V_A / V_P', 'V_G = V_A + V_E'], ans: 1, exp: 'Total genetic variance is partitioned into additive (V_A), dominance (V_D), and epistatic/interaction (V_I) variance: V_G = V_A + V_D + V_I.' },
+      { id: 27, mod: 6, q: 'Which components of genetic variance are classified as NON-ADDITIVE?', opts: ['V_A and V_E', 'V_D (dominance) and V_I (epistasis)', 'V_A and V_D', 'V_P and V_G'], ans: 1, exp: 'V_D and V_I are non-additive genetic variance components.' },
+
+      { id: 28, mod: 7, q: 'What is the numerator Σ(x_i - x̄)² in the variance formula called?', opts: ['Standard deviation', 'Sum of Squares', 'Selection differential', 'Midparent value'], ans: 1, exp: 'The sum over all individuals of the squared deviation from the mean is called the Sum of Squares.' },
+      { id: 29, mod: 7, q: 'Which formula for sample variance is provided on the BIOC16 2026 Exam Equation Sheet?', opts: ['V_x = Σ(x_i - x̄) / n', 'V_x = Σ(x_i - x̄)² / (n - 1)', 'V_x = √[Σ(x_i - x̄)² / n]', 'V_x = (x_i - x̄)²'], ans: 1, exp: 'The sample variance formula on the exam sheet divides the Sum of Squares by (n - 1): V_x = Σ(x_i - x̄)² / (n - 1).' },
+      { id: 30, mod: 7, q: 'What is the difference between broad-sense (H²) and narrow-sense (h²) heritability?', opts: ['H² = V_G/V_P (all genetic variance; useful for clonal/selfing species); h² = V_A/V_P (additive variance only; governs evolution in outbreeding species).', 'H² = V_A/V_P; h² = V_G/V_P.', 'H² excludes dominance; h² includes dominance.', 'h² is the square root of H².'], ans: 0, exp: 'Broad-sense H² = V_G/V_P includes dominance and epistasis; narrow-sense h² = V_A/V_P includes only additive genetic variance.' },
+      { id: 31, mod: 7, q: 'If V_A = 16 and V_P = 25, what is narrow-sense heritability (h²)?', opts: ['0.80 (taking the square root)', '0.64 (do NOT take the square root)', '1.56', '0.40'], ans: 1, exp: 'h² = V_A / V_P = 16 / 25 = 0.64. Never take the square root—h² is the symbol itself!' },
+      { id: 32, mod: 7, q: 'What does h² = 0 indicate?', opts: ['There is no environmental variance.', 'None of the phenotypic variance is due to additive genetic differences (V_A = 0); offspring do not resemble parents.', 'All phenotypic variance is additive genetic.', 'The trait has no genes at all.'], ans: 1, exp: 'When h² = 0, V_A = 0, meaning none of the phenotypic variance is due to additive genetic variance and offspring do not resemble parents.' },
+
+      { id: 33, mod: 8, q: 'In an offspring-parent regression plot, what is plotted on each axis and what does the slope of the line indicate?', opts: ['x = offspring, y = parent; slope = V_E.', 'x = midparent value, y = mean offspring value; slope = narrow-sense heritability (h²).', 'x = environment, y = phenotype; slope = H².', 'x = selection, y = response; slope = V_D.'], ans: 1, exp: 'Plotting mean offspring value (y) against midparent value (x) yields a least-squares regression line whose slope equals h².' },
+      { id: 34, mod: 8, q: 'In the Breeder\'s Equation (R = h²S), what is S?', opts: ['The standard deviation of offspring.', 'The selection differential: mean of selected parents minus unselected population mean.', 'The Sum of Squares.', 'The response to selection.'], ans: 1, exp: 'S is the selection differential (selection coefficient in lecture): x̄_selected_parents - x̄_unselected.' },
+      { id: 35, mod: 8, q: 'In Nicotiana longiflora (unselected mean = 83 cm, selected parents = 90 cm, h² = 0.64), what is the predicted new population mean after 1 generation?', opts: ['87.48 cm', '89.48 cm', '84.48 cm', '90.00 cm'], ans: 0, exp: 'S = 90 - 83 = 7 cm. R = 0.64 × 7 = 4.48 cm. New mean = 83 + 4.48 = 87.48 cm (actual experiment was 87.9 cm).' },
+      { id: 36, mod: 8, q: 'In the earlier tobacco generation (unselected = 70 cm, selected parents = 81 cm, offspring = 77 cm), how was h² ≈ 0.64 calculated?', opts: ['h² = S / R = 11 / 7', 'h² = R / S = 7 / 11 = 0.636 ≈ 0.64', 'h² = 77 / 81', 'h² = 70 / 81'], ans: 1, exp: 'S = 81 - 70 = 11 cm; R = 77 - 70 = 7 cm; h² = R / S = 7 / 11 = 0.636 ≈ 0.64.' },
+      { id: 37, mod: 8, q: 'If h² = 0.64 for tobacco flower length, what accounts for the remaining ~36% of total phenotypic variance?', opts: ['Only measurement error.', 'Environmental variance (V_E) and/or non-additive genetic variance (V_D, V_I).', 'Additive genetic variance (V_A).', 'Selection differential (S).'], ans: 1, exp: 'Since h² = V_A / V_P = 0.64, the remaining 36% of V_P comes from environmental variance and/or non-additive genetic variance (dominance, epistasis).' },
+      { id: 38, mod: 8, q: 'Which of the following is a real-world selective breeding application of R = h²S mentioned in lecture?', opts: ['Milk yield, racehorse speed, corn protein/oil, and tomato growth rate/size/color/ripening time.', 'Only bacterial antibiotic resistance.', 'Only discrete pea color.', 'Predicting genetic drift in small islands.'], ans: 0, exp: 'All of those agricultural and animal breeding traits (milk yield, racehorse speed, corn protein/oil, tomato traits) use R = h²S.' }
+    ];
+
+    let quizMode = 'all';
+    let activeQuizList = [...QUIZ_BANK];
+    let qIndex = 0;
+    let qScore = 0;
+    let qStreak = 0;
+    let qAnswered = false;
+    let selectedModFilter = 1;
+
+    function setQuizMode(mode) {
+      quizMode = mode;
+      ['qModeAll', 'qModeMod', 'qModeCalc', 'qModeMissed'].forEach(id => document.getElementById(id).classList.remove('btn-primary'));
+      const map = { all: 'qModeAll', module: 'qModeMod', calc: 'qModeCalc', missed: 'qModeMissed' };
+      document.getElementById(map[mode]).classList.add('btn-primary');
+
+      document.getElementById('modFilterBar').style.display = mode === 'module' ? 'flex' : 'none';
+      document.getElementById('conceptualQuizView').style.display = mode === 'calc' ? 'none' : 'block';
+      document.getElementById('calcDrillView').style.display = mode === 'calc' ? 'block' : 'none';
+
+      if (mode === 'calc') {
+        generateCalcProblem();
+        return;
+      }
+      if (mode === 'all') activeQuizList = [...QUIZ_BANK];
+      else if (mode === 'module') activeQuizList = QUIZ_BANK.filter(q => q.mod === selectedModFilter);
+      else if (mode === 'missed') activeQuizList = QUIZ_BANK.filter(q => appState.missedQuestionIds.includes(q.id));
+
+      qIndex = 0; qScore = 0; qStreak = 0;
+      renderQuizQuestion();
+    }
+
+    function initModFilterBar() {
+      const bar = document.getElementById('modFilterBar');
+      bar.innerHTML = MODULES.map(m =>
+        `<button class="btn btn-sm ${m.id === 1 ? 'btn-primary' : ''}" data-qmod="${m.id}" onclick="selectQuizModFilter(${m.id})">Mod ${m.id}</button>`
+      ).join('');
+    }
+    function selectQuizModFilter(modId) {
+      selectedModFilter = modId;
+      document.querySelectorAll('[data-qmod]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.qmod) === modId));
+      activeQuizList = QUIZ_BANK.filter(q => q.mod === modId);
+      qIndex = 0; qScore = 0; qStreak = 0;
+      renderQuizQuestion();
+    }
+
+    function shuffleCurrentQuiz() {
+      for (let i = activeQuizList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeQuizList[i], activeQuizList[j]] = [activeQuizList[j], activeQuizList[i]];
+      }
+      qIndex = 0; qScore = 0; qStreak = 0;
+      renderQuizQuestion();
+      showToast('Quiz shuffled!');
+    }
+
+    function renderQuizQuestion() {
+      document.getElementById('missedCount').textContent = appState.missedQuestionIds.length;
+      const body = document.getElementById('qBody');
+      const exp = document.getElementById('qExplanation');
+      exp.style.display = 'none';
+      qAnswered = false;
+
+      if (activeQuizList.length === 0) {
+        document.getElementById('qCounter').textContent = '0 / 0';
+        document.getElementById('qProgFill').style.width = '100%';
+        body.innerHTML = `<div class="callout callout-emerald"><strong>No missed questions!</strong> You've cleared your missed queue. Switch to "All Topics" or "Infinite Calculation Drill" to keep practicing.</div>`;
+        return;
+      }
+
+      const q = activeQuizList[qIndex];
+      document.getElementById('qCounter').textContent = `Question ${qIndex + 1} / ${activeQuizList.length}`;
+      document.getElementById('qModTag').textContent = `Module ${q.mod}`;
+      document.getElementById('qScore').textContent = qScore;
+      document.getElementById('qStreak').textContent = qStreak;
+      document.getElementById('qProgFill').style.width = `${((qIndex + 1) / activeQuizList.length) * 100}%`;
+
+      body.innerHTML = `
+        <p class="q-text">${q.q}</p>
+        <div class="mc-options">
+          ${q.opts.map((o, i) => `<button class="mc-opt" onclick="answerQuiz(${i}, this)">${o}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function answerQuiz(idx, btnEl) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const q = activeQuizList[qIndex];
+      const opts = btnEl.parentElement.querySelectorAll('.mc-opt');
+      opts.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+      });
+
+      const exp = document.getElementById('qExplanation');
+      exp.style.display = 'block';
+      if (idx === q.ans) {
+        qScore++; qStreak++;
+        exp.style.borderColor = 'var(--emerald)';
+        exp.innerHTML = `<strong style="color:var(--emerald);">Correct!</strong> ${q.exp}`;
+        if (!appState.masteredQuestionIds.includes(q.id)) appState.masteredQuestionIds.push(q.id);
+        appState.missedQuestionIds = appState.missedQuestionIds.filter(id => id !== q.id);
+      } else {
+        qStreak = 0;
+        exp.style.borderColor = 'var(--rose)';
+        exp.innerHTML = `<strong style="color:var(--rose);">Incorrect.</strong> ${q.exp}`;
+        if (!appState.missedQuestionIds.includes(q.id)) appState.missedQuestionIds.push(q.id);
+      }
+      document.getElementById('qScore').textContent = qScore;
+      document.getElementById('qStreak').textContent = qStreak;
+      document.getElementById('missedCount').textContent = appState.missedQuestionIds.length;
+      saveState();
+    }
+
+    function stepQuiz(dir) {
+      if (activeQuizList.length === 0) return;
+      qIndex = (qIndex + dir + activeQuizList.length) % activeQuizList.length;
+      renderQuizQuestion();
+    }
+
+    /* ==========================================================================
+       INFINITE ALGORITHMIC CALCULATION DRILL
+       ========================================================================== */
+    let currentCalc = null;
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generateCalcProblem() {
+      let type = document.getElementById('calcTypeSelect').value;
+      const types = ['variance', 'broad', 'narrow', 'partition', 'breeders', 'realized', 'deermice'];
+      if (type === 'random') type = types[randInt(0, types.length - 1)];
+
+      let prompt = '', answer = 0, tol = 0.03, steps = '';
+
+      if (type === 'variance') {
+        const n = 5;
+        const base = randInt(6, 15);
+        const vals = Array.from({ length: n }, () => base + randInt(-4, 4));
+        const mean = vals.reduce((a, b) => a + b, 0) / n;
+        const ss = vals.reduce((a, x) => a + Math.pow(x - mean, 2), 0);
+        answer = ss / (n - 1);
+        prompt = `Calculate the <strong>sample variance (V<sub>x</sub>)</strong> for the following trait measurements (round to 2 decimal places):<br/><code>${vals.join(', ')}</code>`;
+        steps = `1. Mean x&#772; = (${vals.join(' + ')}) / ${n} = <strong>${mean.toFixed(2)}</strong><br/>2. Sum of Squares &Sigma;(x<sub>i</sub> - x&#772;)&sup2; = <strong>${ss.toFixed(2)}</strong><br/>3. Sample Variance V<sub>x</sub> = SS / (n - 1) = ${ss.toFixed(2)} / ${n - 1} = <strong>${answer.toFixed(2)}</strong>`;
+      } else if (type === 'broad') {
+        const va = randInt(4, 18), vd = randInt(1, 8), vi = randInt(0, 5), ve = randInt(5, 25);
+        const vg = va + vd + vi, vp = vg + ve;
+        answer = vg / vp;
+        prompt = `Given <code>V<sub>A</sub> = ${va}</code>, <code>V<sub>D</sub> = ${vd}</code>, <code>V<sub>I</sub> = ${vi}</code>, and <code>V<sub>E</sub> = ${ve}</code>, calculate <strong>Broad-Sense Heritability (H&sup2;)</strong> (round to 2 decimal places).`;
+        steps = `1. V<sub>G</sub> = V<sub>A</sub> + V<sub>D</sub> + V<sub>I</sub> = ${va} + ${vd} + ${vi} = <strong>${vg}</strong><br/>2. V<sub>P</sub> = V<sub>G</sub> + V<sub>E</sub> = ${vg} + ${ve} = <strong>${vp}</strong><br/>3. H&sup2; = V<sub>G</sub> / V<sub>P</sub> = ${vg} / ${vp} = <strong>${answer.toFixed(2)}</strong> (Do NOT take the square root!)`;
+      } else if (type === 'narrow') {
+        const va = randInt(4, 20), vd = randInt(2, 8), ve = randInt(6, 24);
+        const vp = va + vd + ve;
+        answer = va / vp;
+        prompt = `Given <code>V<sub>A</sub> = ${va}</code>, <code>V<sub>D</sub> = ${vd}</code>, <code>V<sub>I</sub> = 0</code>, and <code>V<sub>E</sub> = ${ve}</code>, calculate <strong>Narrow-Sense Heritability (h&sup2;)</strong> (round to 2 decimal places).`;
+        steps = `1. V<sub>P</sub> = V<sub>A</sub> + V<sub>D</sub> + V<sub>E</sub> = ${va} + ${vd} + ${ve} = <strong>${vp}</strong><br/>2. h&sup2; = V<sub>A</sub> / V<sub>P</sub> = ${va} / ${vp} = <strong>${answer.toFixed(2)}</strong>`;
+      } else if (type === 'partition') {
+        const va = randInt(5, 18), vd = randInt(2, 9), vi = randInt(1, 6), ve = randInt(8, 25);
+        const vp = va + vd + vi + ve;
+        answer = ve;
+        prompt = `A trait has total phenotypic variance <code>V<sub>P</sub> = ${vp}</code>, with <code>V<sub>A</sub> = ${va}</code>, <code>V<sub>D</sub> = ${vd}</code>, and <code>V<sub>I</sub> = ${vi}</code>. What is the environmental variance <strong>V<sub>E</sub></strong>?`;
+        steps = `1. V<sub>G</sub> = ${va} + ${vd} + ${vi} = ${va + vd + vi}<br/>2. V<sub>E</sub> = V<sub>P</sub> - V<sub>G</sub> = ${vp} - ${va + vd + vi} = <strong>${ve}</strong>`;
+      } else if (type === 'breeders') {
+        const unsel = randInt(40, 95);
+        const S = randInt(5, 16);
+        const sel = unsel + S;
+        const h2 = randInt(25, 85) / 100;
+        const R = h2 * S;
+        answer = unsel + R;
+        prompt = `In a population, unselected mean = <strong>${unsel}</strong>, selected parents mean = <strong>${sel}</strong>, and <code>h&sup2; = ${h2.toFixed(2)}</code>. What is the <strong>predicted new population mean</strong> after 1 generation of selection?`;
+        steps = `1. S = ${sel} - ${unsel} = <strong>${S}</strong><br/>2. R = h&sup2;S = ${h2.toFixed(2)} &times; ${S} = <strong>${R.toFixed(2)}</strong><br/>3. Predicted New Mean = ${unsel} + ${R.toFixed(2)} = <strong>${answer.toFixed(2)}</strong>`;
+      } else if (type === 'realized') {
+        const unsel = randInt(50, 90);
+        const S = randInt(8, 20);
+        const R = randInt(2, S - 1);
+        const sel = unsel + S;
+        const off = unsel + R;
+        answer = R / S;
+        prompt = `Unselected population mean = <strong>${unsel}</strong>, selected parents mean = <strong>${sel}</strong>, and offspring mean = <strong>${off}</strong>. Calculate the realized narrow-sense heritability (<strong>h&sup2;</strong>) to 2 decimal places.`;
+        steps = `1. S = ${sel} - ${unsel} = <strong>${S}</strong><br/>2. R = ${off} - ${unsel} = <strong>${R}</strong><br/>3. h&sup2; = R / S = ${R} / ${S} = <strong>${answer.toFixed(2)}</strong>`;
+      } else {
+        const p1 = DM_GENOS[randInt(0, DM_GENOS.length - 1)];
+        const p2 = DM_GENOS[randInt(0, DM_GENOS.length - 1)];
+        const g1 = dmGametes(p1), g2 = dmGametes(p2);
+        let sum = 0;
+        for (const x of g1) for (const y of g2) sum += dmSize(normGeno(x, y));
+        answer = sum / 16;
+        prompt = `Using the Deer Mice model (<code>A1A1B1B1 = 5 cm</code>, +1 cm per <code>A2</code>, +1 cm if &ge;1 <code>B2</code>), what is the <strong>mean offspring size (cm)</strong> for the cross <code>${p1} &times; ${p2}</code>?`;
+        steps = `1. Parent sizes: ${p1} = ${dmSize(p1)} cm, ${p2} = ${dmSize(p2)} cm (Midparent = ${((dmSize(p1)+dmSize(p2))/2).toFixed(2)} cm).<br/>2. Across all 16 Punnett combinations, sum of offspring sizes = ${sum} cm.<br/>3. Offspring mean = ${sum} / 16 = <strong>${answer.toFixed(2)} cm</strong>.`;
+      }
+
+      currentCalc = { prompt, answer, tol, steps };
+      document.getElementById('calcProblemBox').innerHTML = `<div style="font-size:15.5px;">${prompt}</div>`;
+      document.getElementById('calcAnswerInput').value = '';
+      document.getElementById('calcFeedback').style.display = 'none';
+    }
+
+    function checkCalcAnswer() {
+      const val = parseFloat(document.getElementById('calcAnswerInput').value);
+      const fb = document.getElementById('calcFeedback');
+      fb.style.display = 'block';
+      if (isNaN(val)) {
+        fb.style.borderColor = 'var(--amber)';
+        fb.innerHTML = 'Please enter a valid number first.';
+        return;
+      }
+      if (Math.abs(val - currentCalc.answer) <= currentCalc.tol) {
+        fb.style.borderColor = 'var(--emerald)';
+        fb.innerHTML = `<strong style="color:var(--emerald);">Correct!</strong> (${currentCalc.answer.toFixed(2)})<br/><br/>${currentCalc.steps}`;
+      } else {
+        fb.style.borderColor = 'var(--rose)';
+        fb.innerHTML = `<strong style="color:var(--rose);">Not quite.</strong> Your answer: ${val}. Expected: <strong>${currentCalc.answer.toFixed(2)}</strong><br/><br/>${currentCalc.steps}`;
+      }
+    }
+
+    function revealCalcSolution() {
+      const fb = document.getElementById('calcFeedback');
+      fb.style.display = 'block';
+      fb.style.borderColor = 'var(--accent)';
+      fb.innerHTML = `<strong>Worked Solution:</strong><br/>${currentCalc.steps}`;
+    }
+
+    /* ==========================================================================
+       TAB 4: FLASHCARDS (26 CARDS) & EXAM EQUATION REFERENCE
+       ========================================================================== */
+    const FLASHCARDS = [
+      { id: 1, f: 'What is a quantitative (complex / metric) trait?', b: 'A continuously distributed, usually polygenic trait that must be measured (quantified) rather than scored into discrete categories (e.g., height, growth rate, plumage hue, egg count).' },
+      { id: 2, f: 'Classical vs. Modern Quantitative Genetics', b: 'Classical measures phenotypes of relatives (known % shared genes) to statistically partition variance. Modern relates genome-wide genetic markers (genetic map) to phenotypic variance (QTL mapping, GWAS).' },
+      { id: 3, f: 'Major limitation of traditional quantitative genetics (heritability)', b: 'Stops at statistical estimates; cannot tell you which genes are involved, how many genes exist, or where they are located on chromosomes.' },
+      { id: 4, f: 'Snapdragon (1 locus) vs. Wheat Kernel Color (3 loci)', b: 'Snapdragons (RR×rr) give 3 discrete F2 classes (1:2:1). Wheat (AABBCC×aabbcc) gives 7 F2 classes in 1:6:15:20:15:6:1 ratio—approaching a smooth bell curve.' },
+      { id: 5, f: 'What is a mean and what is a variance?', b: 'Mean (x̄) is the average trait value of a population. Variance (V) is the average squared deviation of trait values from the mean. Both are population properties, not individual properties.' },
+      { id: 6, f: 'How is sample variance (V_x) calculated?', b: 'V_x = Σ(x_i - x̄)² / (n - 1). The numerator Σ(x_i - x̄)² is called the Sum of Squares.' },
+      { id: 7, f: 'What is meant by P_i = G_i + E_i?', b: 'An individual\'s phenotype (P_i) is the sum of its genetic value (G_i) and its environmental deviation (E_i).' },
+      { id: 8, f: 'How does combining G + E create a continuous distribution?', b: 'Environmental deviations create a mini bell curve around each discrete genotype bar, causing neighboring genotypes to OVERLAP (e.g., some AaBb exceed AABb) and smoothing the curve.' },
+      { id: 9, f: 'What is a Common Garden Experiment?', b: 'Raising individuals from populations with different phenotypic means in the SAME common environment to determine whether the original difference is genetic or environmental.' },
+      { id: 10, f: 'California Elevation Cuttings (Stanford 30m, Mather 1400m, Timberline 3000m)', b: 'Each population thrives at its native elevation (local adaptation / G × E preview). Notably, Stanford (30m) cuttings DIED at Timberline (3000m).' },
+      { id: 11, f: 'What is meant by V_P = V_G + V_E?', b: 'Total phenotypic variance in a population (V_P) is the sum of genetic variance (V_G) and environmental variance (V_E).' },
+      { id: 12, f: 'What is meant by V_G = V_A + V_D + V_I?', b: 'Total genetic variance is partitioned into additive (V_A), dominance (V_D), and epistatic/interaction (V_I) variance. V_D and V_I are non-additive.' },
+      { id: 13, f: 'Dominance vs. Epistasis', b: 'Dominance = interaction between alleles WITHIN one locus. Epistasis = interaction between alleles at DIFFERENT loci (between loci).' },
+      { id: 14, f: 'Shrimp Predation Example', b: 'A locus is additive for body size, yet DOMINANT for predation resistance if heterozygotes exceed the fish predation size threshold—showing dominance is trait-specific.' },
+      { id: 15, f: 'Butterfly Forewing Example (Smith 1980)', b: 'Classic epistasis: In B_ (BB/Bb) butterflies, C locus shows underdominance (Cc smallest = 40.81 mm). In bb butterflies, C locus shows overdominance (Cc largest = 42.13 mm).' },
+      { id: 16, f: 'Deer Mice Cross Insight (A1A2B1B2 × A2A2B1B2)', b: 'Midparent mean = 7.5 cm, but offspring mean = 7.25 cm (58/8). They differ because of dominance at locus B (B1B2 × B1B2 produces 1/4 recessive B1B1 offspring).' },
+      { id: 17, f: 'What is Broad-Sense Heritability (H² or h_B²)?', b: 'H² = V_G / V_P. Proportion of total phenotypic variance due to ALL genetic causes (V_A + V_D + V_I). Useful for clonal or highly self-fertilizing species.' },
+      { id: 18, f: 'What is Narrow-Sense Heritability (h² or h_N²)?', b: 'h² = V_A / V_P. Proportion of total phenotypic variance due strictly to ADDITIVE genetic variance. Determines evolutionary rates in outbreeding species.' },
+      { id: 19, f: 'Heritability Notation Exam Trap', b: 'The symbol is h² (or H²). NEVER take the square root to solve for h!' },
+      { id: 20, f: 'What do h² = 0 and h² = 1 mean?', b: 'h² = 0: V_A = 0, offspring do not resemble parents. h² = 1: all phenotypic variance is additive genetic, exact 1:1 resemblance. Typical range: ~0.3–0.8.' },
+      { id: 21, f: 'What is a midparent value?', b: 'The average trait value of the two parents (mother + father) / 2, plotted on the x-axis of a parent-offspring regression.' },
+      { id: 22, f: 'What does the slope of an offspring-parent regression indicate?', b: 'The slope of the least-squares regression line (mean offspring on y-axis vs. midparent on x-axis) equals narrow-sense heritability (h²).' },
+      { id: 23, f: 'What is the Breeder\'s Equation (R = h²S)?', b: 'Relates response to selection (R = x̄_offspring - x̄_unselected) to narrow-sense heritability (h²) and selection differential (S = x̄_selected_parents - x̄_unselected).' },
+      { id: 24, f: 'Nicotiana longiflora Tobacco Example A (Prediction)', b: 'Unselected = 83 cm, selected parents = 90 cm, h² = 0.64. S = 7 cm → R = 0.64×7 = 4.48 cm → Predicted new mean = 87.48 cm (actual = 87.9 cm).' },
+      { id: 25, f: 'Nicotiana longiflora Tobacco Example B (Realized h²)', b: 'Unselected = 70 cm, selected parents = 81 cm (S = 11), offspring = 77 cm (R = 7). h² = R/S = 7/11 = 0.636 ≈ 0.64 (~64% additive genetic, ~36% env/non-additive).' },
+      { id: 26, f: 'Why is V_A the most important genetic variance for evolution?', b: 'Additive genetic variance is directly exposed to selection (each genotype has a distinct phenotype) and directly causes parent-offspring resemblance.' }
+    ];
+
+    let fcList = [...FLASHCARDS];
+    let fcIndex = 0;
+
+    function renderFlashcard() {
+      const card = fcList[fcIndex];
+      document.getElementById('fcCard').classList.remove('flipped');
+      document.getElementById('fcTagFront').textContent = `Card ${fcIndex + 1} / ${fcList.length}`;
+      document.getElementById('fcFrontText').textContent = card.f;
+      document.getElementById('fcBackText').textContent = card.b;
+      document.getElementById('fcKnownCount').textContent = appState.knownFlashcards.length;
+    }
+    function flipFlashcard() { document.getElementById('fcCard').classList.toggle('flipped'); }
+    function stepFlashcard(d) { fcIndex = (fcIndex + d + fcList.length) % fcList.length; renderFlashcard(); }
+    function markFlashcard(known) {
+      const id = fcList[fcIndex].id;
+      if (known && !appState.knownFlashcards.includes(id)) appState.knownFlashcards.push(id);
+      if (!known) appState.knownFlashcards = appState.knownFlashcards.filter(x => x !== id);
+      saveState();
+      stepFlashcard(1);
+    }
+    function shuffleFlashcards() {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+      showToast('Flashcards shuffled!');
+    }
+
+    const EQUATIONS = [
+      { f: 'Pᵢ = Gᵢ + Eᵢ', t: 'Individual Phenotype', d: 'Phenotypic value of individual i equals its genotypic value plus environmental deviation.' },
+      { f: 'V_P = V_G + V_E', t: 'Total Phenotypic Variance', d: 'Population phenotypic variance equals genetic variance plus environmental variance.' },
+      { f: 'V_G = V_A + V_D + V_I', t: 'Genetic Variance Partitioning', d: 'V_A = additive, V_D = dominance, V_I = epistatic/interaction (V_D + V_I are non-additive).' },
+      { f: 'V_P = V_A + V_D + V_E', t: 'Simplified Full Partitioning', d: 'Often written without V_I on the exam sheet when epistasis is negligible.' },
+      { f: 'V_x = Σ(xᵢ - x̄)² / (n - 1)', t: 'Sample Variance (Exam Sheet)', d: 'Sum of Squares divided by (n - 1). Lecture p. 13 also notes population V_P = (1/n)Σ(x - x̄)².' },
+      { f: 'H² = h_B² = V_G / V_P', t: 'Broad-Sense Heritability', d: 'All genetic variance over total variance. Useful for clonal/selfing species. NEVER take √!' },
+      { f: 'h² = h_N² = V_A / V_P', t: 'Narrow-Sense Heritability', d: 'Additive genetic variance over total variance. Governs evolution in outbreeding species. NEVER take √!' },
+      { f: 'R = h²S  ⇔  h² = R / S', t: 'Breeder\'s Equation', d: 'S = x̄_selected - x̄_unselected; R = x̄_offspring - x̄_unselected. New Mean = x̄_unselected + R.' }
+    ];
+
+    function renderEquations() {
+      document.getElementById('equationGrid').innerHTML = EQUATIONS.map(e => `
+        <div class="eq-card">
+          <div class="eq-card-formula">${e.f}</div>
+          <div class="eq-card-title">${e.t}</div>
+          <p class="eq-card-desc">${e.d}</p>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       OVERALL MASTERY TRACKER
+       ========================================================================== */
+    function updateMastery() {
+      const modPct = appState.completedModules.length / MODULES.length;
+      const quizPct = appState.masteredQuestionIds.length / QUIZ_BANK.length;
+      const total = Math.round(((modPct * 0.4) + (quizPct * 0.6)) * 100);
+      document.getElementById('masteryPct').textContent = total + '%';
+      document.getElementById('masteryBar').style.width = total + '%';
+    }
+
+    /* ==========================================================================
+       INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      selectModule(1);
+      renderLab1();
+      renderPopABC();
+      renderLab2();
+      renderShrimp();
+      renderButterfly();
+      initDeerMiceSelects();
+      renderRegression();
+      renderBreeders();
+      renderVarCalc();
+      initModFilterBar();
+      renderQuizQuestion();
+      renderFlashcard();
+      renderEquations();
+      updateMastery();
+    });
+  </script>
+</body>
+</html>
